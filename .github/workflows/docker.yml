@@ -2,9 +2,9 @@ name: Docker image
 
 on:
   push:
-    branches: [main]
+    branches: [main, backup1]
   pull_request:
-    branches: [main]
+    branches: [main, backup1]
 
 permissions:
   contents: read
@@ -22,14 +22,22 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Image name
+      - name: Image name and tags
         id: name
-        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/tavaro-landing" >> "$GITHUB_OUTPUT"
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/tavaro-landing"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          # main → :latest; backup1 → :backup1 (does not overwrite :latest)
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then
+            echo "tags=${image}:latest,${image}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tags=${image}:${GITHUB_REF_NAME},${image}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          fi
       - uses: docker/build-push-action@v6
         with:
           context: .
           push: ${{ github.event_name == 'push' }}
-          tags: ${{ steps.name.outputs.image }}:latest,${{ steps.name.outputs.image }}:${{ github.sha }}
+          tags: ${{ steps.name.outputs.tags }}
           build-args: |
             NEXT_PUBLIC_ROOT_DOMAIN=tavaro.in
             NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ vars.TURNSTILE_SITE_KEY }}
