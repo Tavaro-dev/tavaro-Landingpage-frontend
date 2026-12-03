@@ -76,5 +76,7 @@ export type EnquiryResult = {
   success: boolean;
   message: string;
   isDemo?: boolean;
+  /** The backend's reference for this enquiry (e.g. TAV-7K3M-Q9PD), when it went through the backend. */
+  referenceNo?: string;
   errors?: Record<string, string[]>;
 };

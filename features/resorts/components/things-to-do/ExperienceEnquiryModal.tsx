@@ -33,7 +33,7 @@ export function ExperienceEnquiryModal({
 }: ExperienceEnquiryModalProps) {
   const [prevInitialCategory, setPrevInitialCategory] = useState(initialCategory);
   const [category, setCategory] = useState(() => normalizeCategory(initialCategory));
-  const { submit, reset, isSubmitting, submitted, error: submitError, isDemo } = useEnquirySubmit();
+  const { submit, reset, isSubmitting, submitted, error: submitError, isDemo, guard } = useEnquirySubmit();
 
   // Synchronize state during render when initialCategory prop changes
   if (initialCategory !== prevInitialCategory) {
@@ -220,6 +220,7 @@ export function ExperienceEnquiryModal({
                     {!isSubmitting && <span className="btn-arrow">→</span>}
                   </button>
                 </div>
+                {guard}
               </form>
             )}
           </div>

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { createElement, useId, useState } from "react";
 import { submitEnquiryAction } from "@/app/actions/enquiry";
 import { CONTACT } from "@/lib/env";
 import { currentSection } from "@/lib/subdomains";
 import type { EnquiryPayload } from "./types";
+import { EnquiryGuard, guardValues, TURNSTILE_SITE_KEY } from "./EnquiryGuard";
 
 /**
  * Shared submit state for every enquiry form: submitting flag, error text,
@@ -16,12 +17,30 @@ export function useEnquirySubmit() {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isDemo, setIsDemo] = useState(false);
+  const guardId = useId();
+  const [resetSignal, setResetSignal] = useState(0);
+
+  /** Turnstile usually has a token within a second; wait a little if the visitor was quicker. */
+  async function waitForToken(): Promise<string | undefined> {
+    if (!TURNSTILE_SITE_KEY) return undefined;
+    for (let i = 0; i < 40 && !guardValues(guardId).token; i++) await new Promise((r) => setTimeout(r, 200));
+    return guardValues(guardId).token ?? undefined;
+  }
 
   async function submit(payload: EnquiryPayload): Promise<boolean> {
     setIsSubmitting(true);
     setError(null);
     try {
-      const result = await submitEnquiryAction(payload, currentSection());
+      const turnstileToken = await waitForToken();
+      if (TURNSTILE_SITE_KEY && !turnstileToken) {
+        setError("Please complete the quick check below the form, then send again.");
+        return false;
+      }
+      const result = await submitEnquiryAction(payload, currentSection(), {
+        honeypot: guardValues(guardId).honeypot || undefined,
+        turnstileToken,
+      });
+      setResetSignal((n) => n + 1);
       if (result.success) {
         setIsDemo(Boolean(result.isDemo));
         setSubmitted(true);
@@ -42,5 +61,8 @@ export function useEnquirySubmit() {
     setIsDemo(false);
   }
 
-  return { submit, reset, isSubmitting, submitted, error, isDemo };
+  /** Put inside the <form>: the honeypot field and, if configured, Turnstile. */
+  const guard = createElement(EnquiryGuard, { id: guardId, resetSignal });
+
+  return { submit, reset, isSubmitting, submitted, error, isDemo, guard };
 }

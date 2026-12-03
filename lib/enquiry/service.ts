@@ -1,10 +1,27 @@
 import type { EnquiryPayload, EnquiryResult } from "./types";
-import { CONTACT, LEKVYA } from "../env";
+import { CONTACT, LEKVYA, TAVARO_API } from "../env";
 import type { Section } from "../subdomains";
 
+/** About the visitor, read from the request by the server action (never sent by the browser). */
+export type EnquiryContext = {
+  ip?: string;
+  userAgent?: string;
+  pageUrl?: string;
+  /** The hidden field: filled in only by bots. */
+  honeypot?: string;
+  /** Cloudflare Turnstile token, checked by the backend. */
+  turnstileToken?: string;
+};
+
 export interface EnquiryService {
-  submitEnquiry(payload: EnquiryPayload, site?: Section): Promise<EnquiryResult>;
+  submitEnquiry(payload: EnquiryPayload, site?: Section, context?: EnquiryContext): Promise<EnquiryResult>;
 }
+
+const failed = () => ({
+  success: false,
+  message: `We couldn't send this right now. Please try again, or reach us on ${CONTACT.phone} / ${CONTACT.email}.`,
+  isDemo: false,
+});
 
 const FORM_NAMES: Record<EnquiryPayload["type"], string> = {
   contact: "Contact",
@@ -56,7 +73,11 @@ export class MockEnquiryService implements EnquiryService {
 }
 
 export class LekvyaEnquiryService implements EnquiryService {
-  async submitEnquiry(payload: EnquiryPayload, site?: Section): Promise<EnquiryResult> {
+  async submitEnquiry(payload: EnquiryPayload, site?: Section, context: EnquiryContext = {}): Promise<EnquiryResult> {
+    // A filled honeypot is a bot: tell it "thanks" and send nothing.
+    if (context.honeypot) {
+      return { success: true, message: "Thank you for your enquiry.", isDemo: false };
+    }
     const formName = FORM_NAMES[payload.type];
     const publicKey = (site && LEKVYA.siteKeys[site]) || LEKVYA.siteKeys.resort;
     const fields = flattenFields(payload.data as Record<string, unknown>);
@@ -98,4 +119,65 @@ export class LekvyaEnquiryService implements EnquiryService {
   }
 }
 
-export const enquiryService: EnquiryService = new LekvyaEnquiryService();
+/**
+ * Sends the enquiry to the Tavaro backend, which saves it first and then delivers it to Zoho CRM
+ * and Lekvya in the background (with retries), so the visitor never waits on either.
+ */
+export class BackendEnquiryService implements EnquiryService {
+  async submitEnquiry(payload: EnquiryPayload, site?: Section, context: EnquiryContext = {}): Promise<EnquiryResult> {
+    try {
+      const res = await fetch(`${TAVARO_API.url}/public/forms`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Api-Key": TAVARO_API.key },
+        body: JSON.stringify({
+          form: payload,
+          site: site ?? null,
+          pageUrl: context.pageUrl,
+          utm: utmFrom(context.pageUrl),
+          client: { ip: context.ip, userAgent: context.userAgent },
+          honeypot: context.honeypot,
+          turnstileToken: context.turnstileToken,
+        }),
+        signal: AbortSignal.timeout(10_000),
+        cache: "no-store",
+      });
+      if (res.status === 202) {
+        const { referenceNo } = (await res.json()) as { referenceNo: string };
+        return {
+          success: true,
+          message: `Thank you for your enquiry. We've received your request (reference ${referenceNo}) and will be in touch shortly.`,
+          isDemo: false,
+          referenceNo,
+        };
+      }
+      if (res.status === 429 || res.status === 400) {
+        const body = (await res.json().catch(() => ({}))) as { message?: string; code?: string };
+        if ((res.status === 429 || body.code === "VERIFICATION_FAILED") && body.message) {
+          return { success: false, message: body.message, isDemo: false };
+        }
+      }
+      console.error(`Enquiry not accepted by the backend: HTTP ${res.status}`);
+      return failed();
+    } catch (err) {
+      console.error("Enquiry not sent:", err);
+      return failed();
+    }
+  }
+}
+
+/** utm_* parameters from the page address, for campaign tracking in the CRM. */
+function utmFrom(pageUrl?: string): Record<string, string> | undefined {
+  if (!pageUrl) return undefined;
+  try {
+    const utm: Record<string, string> = {};
+    for (const [key, value] of new URL(pageUrl).searchParams) {
+      if (/^utm_[a-z]{1,20}$/.test(key) && value) utm[key] = value.slice(0, 200);
+    }
+    return Object.keys(utm).length ? utm : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export const enquiryService: EnquiryService =
+  TAVARO_API.url && TAVARO_API.key ? new BackendEnquiryService() : new LekvyaEnquiryService();

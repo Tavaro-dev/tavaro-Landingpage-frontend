@@ -37,7 +37,7 @@ export function UnderTheSkyModal({ isOpen, onClose }: UnderTheSkyModalProps) {
     setFormData((prev) => ({ ...prev, [key]: value }));
     setErrors((prev) => (prev[key as string] ? { ...prev, [key]: "" } : prev));
   };
-  const { submit, reset, isSubmitting, submitted, error: submitError, isDemo } = useEnquirySubmit();
+  const { submit, reset, isSubmitting, submitted, error: submitError, isDemo, guard } = useEnquirySubmit();
 
   const handleCheckboxToggle = (value: string) => {
     setFormData((prev) => {
@@ -315,6 +315,7 @@ export function UnderTheSkyModal({ isOpen, onClose }: UnderTheSkyModalProps) {
                     {submitError}
                   </div>
                 )}
+                {guard}
               </form>
             )}
           </div>

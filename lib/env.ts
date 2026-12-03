@@ -27,3 +27,13 @@ export const LEKVYA = {
   } as Record<Section, string | undefined>,
   sendFormUrl: "https://api.lekvya.yugminds.org/api/v1/send-form",
 } as const;
+
+/**
+ * The Tavaro backend (server-only). When both are set, enquiries go to the backend, which saves
+ * them and delivers them to Zoho CRM and the Lekvya inboxes. When unset, the site keeps sending to
+ * Lekvya directly, as before. On the VPS the URL is the private address http://api:3000.
+ */
+export const TAVARO_API = {
+  url: process.env.TAVARO_API_URL?.replace(/\/+$/, "") || "",
+  key: process.env.TAVARO_API_KEY || "",
+} as const;

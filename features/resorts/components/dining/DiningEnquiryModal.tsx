@@ -91,7 +91,7 @@ export function DiningEnquiryModal({ isOpen, onClose }: DiningEnquiryModalProps)
     diningStyle: "Curated Table",
     gatheringDescription: "",
   });
-  const { submit, reset, isSubmitting, submitted, error: submitError, isDemo } = useEnquirySubmit();
+  const { submit, reset, isSubmitting, submitted, error: submitError, isDemo, guard } = useEnquirySubmit();
 
   // Every close path (Escape, backdrop, ×, Close) goes through here, so the modal reopens on "discover".
   const close = () => {
@@ -266,6 +266,7 @@ export function DiningEnquiryModal({ isOpen, onClose }: DiningEnquiryModalProps)
                     {isSubmitting ? "SUBMITTING..." : "SUBMIT ENQUIRY"} <span className="btn-arrow">→</span>
                   </button>
                 </div>
+                {guard}
               </form>
             )}
           </div>

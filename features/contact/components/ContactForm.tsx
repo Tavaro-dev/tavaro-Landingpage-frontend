@@ -30,7 +30,7 @@ export default function ContactForm() {
   const [interest, setInterest] = useState("Booking a Stay");
   const [rooms, setRooms] = useState("");
   const [needCatering, setNeedCatering] = useState(false);
-  const { submit, reset, isSubmitting, submitted, error: submitError, isDemo } = useEnquirySubmit();
+  const { submit, reset, isSubmitting, submitted, error: submitError, isDemo, guard } = useEnquirySubmit();
   const formRef = useRef<HTMLFormElement>(null);
 
   const uid = useId();
@@ -137,6 +137,7 @@ export default function ContactForm() {
           reset();
         }}
       />
+      {guard}
     </form>
   );
 }

@@ -12,6 +12,8 @@ import { CartProvider } from "@/features/booking/cart/CartProvider";
 import { SITE_URL } from "@/lib/metadata";
 import { readdirSync } from "node:fs";
 import { PageImageJsonLd } from "@/components/shared/PageImageJsonLd";
+import { MediaManifestProvider, PreviewBanner } from "@/components/shared/MediaManifestProvider";
+import { getMediaManifest } from "@/lib/media/manifest";
 
 const SQUARE_OG = readdirSync("public/og/square").map((f) => f.replace(/\.jpg$/, ""));
 
@@ -54,7 +56,9 @@ const SCROLL_STATE_SCRIPT = `(function(){var d=document.documentElement;function
 // The light/dark choice, carried between subdomains by a cookie on the whole domain (ThemeToggle sets it).
 const THEME_FROM_COOKIE_SCRIPT = `try{var m=document.cookie.match(/(?:^|; )theme=(light|dark)/);if(m)localStorage.setItem("theme",m[1])}catch(e){}`;
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Photos published from Tavaro Management (cached; built-in photos if the backend is off).
+  const { manifest, preview } = await getMediaManifest();
   return (
     <html
       lang="en-IN"
@@ -69,15 +73,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem={true}>
-          <CartProvider>
-            <PageImageJsonLd base={SITE_URL} names={SQUARE_OG} />
-            <Header />
-            {children}
-            <HeroPrefetch />
-            <Footer />
-            <CartDrawer />
-            <RegisterInterestModal />
-          </CartProvider>
+          <MediaManifestProvider manifest={manifest}>
+            <CartProvider>
+              <PageImageJsonLd base={SITE_URL} names={SQUARE_OG} />
+              <Header />
+              {children}
+              <HeroPrefetch />
+              <Footer />
+              <CartDrawer />
+              <RegisterInterestModal />
+              {preview && <PreviewBanner />}
+            </CartProvider>
+          </MediaManifestProvider>
         </ThemeProvider>
       </body>
     </html>

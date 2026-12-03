@@ -43,7 +43,7 @@ export default function PlanEventModal({ isOpen, onClose }: PlanEventModalProps)
     guestCount: "",
     rooms: "",
   });
-  const { submit, reset, isSubmitting, submitted, error: submitError, isDemo } = useEnquirySubmit();
+  const { submit, reset, isSubmitting, submitted, error: submitError, isDemo, guard } = useEnquirySubmit();
 
   return (
     <Modal open={isOpen} onClose={onClose} labelledBy={fieldId("title")}>
@@ -184,6 +184,7 @@ export default function PlanEventModal({ isOpen, onClose }: PlanEventModalProps)
                 {isSubmitting ? "Submitting..." : "Submit Enquiry →"}
               </button>
             </div>
+            {guard}
           </form>
         )}
       </div>

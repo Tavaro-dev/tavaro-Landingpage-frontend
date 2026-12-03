@@ -29,7 +29,7 @@ export default function ResidenceInterestForm({
   intro?: ReactNode;
   onClose: () => void;
 }) {
-  const { submit, isSubmitting, submitted, error: submitError, isDemo } = useEnquirySubmit();
+  const { submit, isSubmitting, submitted, error: submitError, isDemo, guard } = useEnquirySubmit();
   const [residence, setResidence] = useState(defaultResidence ?? RESIDENCE_OPTIONS[0].value);
   const [intents, setIntents] = useState<string[]>([]);
 
@@ -177,6 +177,7 @@ export default function ResidenceInterestForm({
           {!isSubmitting && !submitted && <span className="btn-arrow">→</span>}
         </button>
       </div>
+      {guard}
     </form>
     </>
   );
