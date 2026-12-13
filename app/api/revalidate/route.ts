@@ -1,4 +1,4 @@
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { MANIFEST_TAG } from "@/lib/media/types";
 import { verifyRequest } from "@/lib/media/signing";
 
@@ -20,5 +20,7 @@ export async function POST(request: Request) {
   if (!Array.isArray(tags) || !tags.every((t) => t === MANIFEST_TAG)) return new Response(null, { status: 400 });
   // "max": the next visitor still gets the cached page while the fresh one renders in the background.
   revalidateTag(MANIFEST_TAG, "max");
+  // Pages built without the backend never fetched the manifest, so they carry no tag: refresh every page too.
+  revalidatePath("/", "layout");
   return Response.json({ revalidated: true });
 }

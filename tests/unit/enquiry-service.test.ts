@@ -184,6 +184,32 @@ describe('Enquiry Service', () => {
   });
 });
 
+describe('Enquire page inbox routing', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('sends the root-domain Contact form by the interest picked; a brand site still wins', async () => {
+    vi.resetModules();
+    vi.stubEnv('LEKVYA_KEY_RESORT', 'pk_resort');
+    vi.stubEnv('LEKVYA_KEY_RESIDENCES', 'pk_residences');
+    vi.stubEnv('LEKVYA_KEY_MARE', 'pk_mare');
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal('fetch', fetchMock);
+    const { submitEnquiryAction } = await import('../../app/actions/enquiry');
+    const send = (interest: string, site?: string) =>
+      submitEnquiryAction({ type: 'contact', data: { name: 'J', email: 'j@example.com', phone: '1', interest } }, site);
+    const keyOf = (i: number) => JSON.parse(fetchMock.mock.calls[i][1].body).publicKey;
+
+    await send('A Residence');
+    await send('Màre');
+    await send('Something Else');
+    await send('A Residence', 'mare');
+    expect([0, 1, 2, 3].map(keyOf)).toEqual(['pk_residences', 'pk_mare', 'pk_resort', 'pk_mare']);
+  });
+});
+
 describe('Enquiry Service via the Tavaro backend', () => {
   let fetchMock: ReturnType<typeof vi.fn>;
   const payload = {
@@ -237,13 +263,34 @@ describe('Enquiry Service via the Tavaro backend', () => {
     });
   });
 
-  it('shows the friendly fallback when the backend is down', async () => {
-    fetchMock.mockRejectedValue(new Error('ECONNREFUSED'));
+  it('sends straight to Lekvya when the backend is unreachable or failing', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const { enquiryService } = await import('../../lib/enquiry/service');
+    for (const backend of [() => Promise.reject(new Error('ECONNREFUSED')), () => Promise.resolve({ status: 502 })]) {
+      fetchMock.mockReset();
+      fetchMock.mockImplementationOnce(backend).mockResolvedValueOnce({ ok: true });
+      const result = await enquiryService.submitEnquiry(payload);
+      expect(result.success).toBe(true);
+      expect(fetchMock.mock.calls[1][0]).toBe(LEKVYA.sendFormUrl);
+      expect(JSON.parse(fetchMock.mock.calls[1][1].body).publicKey).toBe('pk_should_not_be_used');
+    }
+  });
+
+  it('does not fall back on a rejected enquiry (4xx), and fails kindly with no Lekvya key', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    fetchMock.mockResolvedValue({ status: 422, json: async () => ({}) });
+    let { enquiryService } = await import('../../lib/enquiry/service');
+    expect((await enquiryService.submitEnquiry(payload)).success).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    vi.resetModules();
+    vi.stubEnv('LEKVYA_KEY_RESORT', '');
+    fetchMock.mockReset().mockRejectedValue(new Error('ECONNREFUSED'));
+    ({ enquiryService } = await import('../../lib/enquiry/service'));
     const result = await enquiryService.submitEnquiry(payload);
     expect(result.success).toBe(false);
     expect(result.message).toContain('+91');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
 

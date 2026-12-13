@@ -60,9 +60,10 @@ test.describe('Dining Enquiry Flow', () => {
     const submitBtn = page.getByRole('button', { name: /SUBMIT ENQUIRY/i });
     await submitBtn.click();
     
-    // Expect response message (demo mode or production safeguard)
+    // Expect response message (demo mode, or production with no form keys)
     const successHeading = page.getByRole('heading', { name: 'Thank You for Reaching Out' });
-    const prodMsg = page.getByText(/send enquiries online just yet/);
+    // No form keys (CI, local tests): the visitor is told to call or email instead.
+    const prodMsg = page.getByText(/couldn't send this right now/);
     await expect(successHeading.or(prodMsg)).toBeVisible({ timeout: 10000 });
   });
 

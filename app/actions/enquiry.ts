@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { EnquiryPayloadSchema, type EnquiryResult } from "../../lib/enquiry/types";
 import { enquiryService, type EnquiryContext } from "../../lib/enquiry/service";
 import { SECTIONS, type Section } from "../../lib/subdomains";
+import { inboxFor } from "../../features/contact/interests";
 
 /** `site`: the brand site the form was sent from (lib/subdomains.ts), which picks the inbox it goes to. */
 /** Bot protection from the form (lib/enquiry/EnquiryGuard.tsx). */
@@ -21,9 +22,10 @@ export async function submitEnquiryAction(payload: unknown, site?: unknown, guar
     };
   }
 
-  // At this point result.data is fully typed and validated as an EnquiryPayload
-  const section = typeof site === "string" && Object.hasOwn(SECTIONS, site) ? (site as Section) : undefined;
-  return enquiryService.submitEnquiry(result.data, section, {
+  // A form on a brand site goes to that brand. The Enquire page (root domain) goes by the interest picked.
+  const fromSite = typeof site === "string" && Object.hasOwn(SECTIONS, site) ? (site as Section) : undefined;
+  const picked = result.data.type === "contact" ? inboxFor(result.data.data.interest) : undefined;
+  return enquiryService.submitEnquiry(result.data, fromSite ?? picked, {
     ...(await requestContext()),
     honeypot: short(guard?.honeypot, 500),
     turnstileToken: short(guard?.turnstileToken, 4096),

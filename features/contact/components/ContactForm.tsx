@@ -5,16 +5,7 @@ import { ThankYouModal } from "@/components/shared/ThankYou";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import { useEnquirySubmit } from "@/lib/enquiry/useEnquirySubmit";
 import styles from "./ContactForm.module.css";
-
-const INTEREST_OPTIONS = [
-  { value: "Booking a Stay", label: "Booking a Stay" },
-  { value: "Planning an Event", label: "Planning an Event" },
-  { value: "A Corporate Experience", label: "A Corporate Experience" },
-  { value: "A Residence", label: "A Residence" },
-  { value: "An Upcoming Experience", label: "An Upcoming Experience" },
-  { value: "Màre", label: "Màre" },
-  { value: "Something Else", label: "Something Else" },
-];
+import { INTEREST_OPTIONS } from "../interests";
 
 const ROOM_OPTIONS = [
   { value: "", label: "Select no. of rooms" },

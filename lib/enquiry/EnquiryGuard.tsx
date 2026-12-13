@@ -48,7 +48,8 @@ const HIDDEN: React.CSSProperties = {
  * - Cloudflare Turnstile when NEXT_PUBLIC_TURNSTILE_SITE_KEY is set. It's invisible for almost
  *   everyone and only asks for a click when Cloudflare is unsure.
  */
-type GuardValues = { honeypot: string; token: string | null };
+/** `blocked`: the Turnstile script could not load (often an ad blocker), so no token will ever come. */
+type GuardValues = { honeypot: string; token: string | null; blocked?: boolean };
 
 /** Per form (by its useId): written from events here, read by useEnquirySubmit when sending. */
 const values = new Map<string, GuardValues>();
@@ -81,7 +82,7 @@ export function EnquiryGuard({
           "error-callback": () => update(id, { token: null }),
         });
       })
-      .catch(() => update(id, { token: null }));
+      .catch(() => update(id, { token: null, blocked: true }));
     return () => {
       cancelled = true;
       if (widget.current) window.turnstile?.remove(widget.current);

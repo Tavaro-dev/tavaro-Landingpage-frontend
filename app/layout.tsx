@@ -56,6 +56,11 @@ const SCROLL_STATE_SCRIPT = `(function(){var d=document.documentElement;function
 // The light/dark choice, carried between subdomains by a cookie on the whole domain (ThemeToggle sets it).
 const THEME_FROM_COOKIE_SCRIPT = `try{var m=document.cookie.match(/(?:^|; )theme=(light|dark)/);if(m)localStorage.setItem("theme",m[1])}catch(e){}`;
 
+// Every page re-renders at most every 5 minutes, so photos published from Tavaro Management show up even
+// when the build ran without TAVARO_API_URL (the Docker image sets it only at runtime), which leaves the
+// manifest fetch, and its own revalidate, out of the prerendered pages. Must stay a literal number.
+export const revalidate = 300;
+
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Photos published from Tavaro Management (cached; built-in photos if the backend is off).
   const { manifest, preview } = await getMediaManifest();

@@ -23,7 +23,9 @@ export function useEnquirySubmit() {
   /** Turnstile usually has a token within a second; wait a little if the visitor was quicker. */
   async function waitForToken(): Promise<string | undefined> {
     if (!TURNSTILE_SITE_KEY) return undefined;
-    for (let i = 0; i < 40 && !guardValues(guardId).token; i++) await new Promise((r) => setTimeout(r, 200));
+    for (let i = 0; i < 40 && !guardValues(guardId).token && !guardValues(guardId).blocked; i++) {
+      await new Promise((r) => setTimeout(r, 200));
+    }
     return guardValues(guardId).token ?? undefined;
   }
 
@@ -33,7 +35,11 @@ export function useEnquirySubmit() {
     try {
       const turnstileToken = await waitForToken();
       if (TURNSTILE_SITE_KEY && !turnstileToken) {
-        setError("Please complete the quick check below the form, then send again.");
+        setError(
+          guardValues(guardId).blocked
+            ? `Our spam check couldn't load, often because of an ad blocker. Please allow challenges.cloudflare.com and reload, or reach us on ${CONTACT.phone} / ${CONTACT.email}.`
+            : "Please complete the quick check below the form, then send again.",
+        );
         return false;
       }
       const result = await submitEnquiryAction(payload, currentSection(), {

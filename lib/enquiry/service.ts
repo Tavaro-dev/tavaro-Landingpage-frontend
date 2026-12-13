@@ -157,12 +157,23 @@ export class BackendEnquiryService implements EnquiryService {
         }
       }
       console.error(`Enquiry not accepted by the backend: HTTP ${res.status}`);
-      return failed();
+      return res.status >= 500 ? directToLekvya(payload, site, context) : failed();
     } catch (err) {
-      console.error("Enquiry not sent:", err);
-      return failed();
+      console.error("Enquiry not sent to the backend:", err);
+      return directToLekvya(payload, site, context);
     }
   }
+}
+
+/**
+ * The backend is down or broken: rather than lose the lead, send it straight to the Lekvya inbox when this
+ * server still has a key for it. It is then not saved or sent to Zoho, and the backend's rate limits and
+ * Turnstile check don't apply. ponytail: a timeout after the backend saved it means the lead arrives twice;
+ * a duplicate beats a lost enquiry.
+ */
+function directToLekvya(payload: EnquiryPayload, site: Section | undefined, context: EnquiryContext) {
+  if (!LEKVYA.siteKeys.resort && !(site && LEKVYA.siteKeys[site])) return failed();
+  return new LekvyaEnquiryService().submitEnquiry(payload, site, context);
 }
 
 /** utm_* parameters from the page address, for campaign tracking in the CRM. */
