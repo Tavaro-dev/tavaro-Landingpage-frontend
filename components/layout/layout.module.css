@@ -333,7 +333,7 @@
 }
 
 .footer-credit a {
-  color: var(--on-surface);
+  color: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-color: var(--surface-line);
