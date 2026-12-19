@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { CustomDatePicker } from "@/components/ui/CustomDatePicker";
 import { Modal } from "@/components/ui/Modal";
 import { useEnquirySubmit } from "@/lib/enquiry/useEnquirySubmit";
 import styles from "./ExperienceEnquiryModal.module.css";
 import gstyles from "../enquiry.module.css";
+import { TEXT_PATTERN, PHONE_PATTERN, PHONE_TITLE, MAX_GUESTS } from "@/lib/enquiry/rules";
 
 interface ExperienceEnquiryModalProps {
   isOpen: boolean;
@@ -33,12 +35,14 @@ export function ExperienceEnquiryModal({
 }: ExperienceEnquiryModalProps) {
   const [prevInitialCategory, setPrevInitialCategory] = useState(initialCategory);
   const [category, setCategory] = useState(() => normalizeCategory(initialCategory));
-  const { submit, reset, isSubmitting, submitted, error: submitError, isDemo } = useEnquirySubmit();
+  const [preferredDate, setPreferredDate] = useState("");
+  const { submit, reset, isSubmitting, submitted, error: submitError, isDemo, guard } = useEnquirySubmit();
 
   // Synchronize state during render when initialCategory prop changes
   if (initialCategory !== prevInitialCategory) {
     setPrevInitialCategory(initialCategory);
     setCategory(normalizeCategory(initialCategory));
+    setPreferredDate("");
     reset();
   }
 
@@ -49,14 +53,10 @@ export function ExperienceEnquiryModal({
     const name = String(form.get("name") || "").trim();
     const email = String(form.get("email") || "").trim();
     const phone = String(form.get("phone") || "").trim();
-    const date = String(form.get("date") || "").trim();
     const guests = String(form.get("guests") || "").trim();
     const notes = String(form.get("notes") || "").trim();
 
-    const compiledMessage = `[Experience Request - ${category}] Preferred Date: ${
-      date || "Flexible"
-    } | Approx. Guests: ${guests || "TBD"} | Preferences: ${notes || "None specified"}`;
-
+    // Separate fields, so the CRM can file the date and group size where they belong.
     await submit({
       type: "contact",
       data: {
@@ -64,7 +64,10 @@ export function ExperienceEnquiryModal({
         email,
         phone,
         interest: "An Upcoming Experience",
-        message: compiledMessage,
+        experience: category,
+        preferredDate: preferredDate || undefined,
+        guestCount: guests || undefined,
+        message: notes || undefined,
       },
     });
   };
@@ -136,6 +139,7 @@ export function ExperienceEnquiryModal({
                     name="name"
                     type="text"
                     required
+                    pattern={TEXT_PATTERN} title="Please fill in this field."
                     placeholder="Your name"
                     className={styles["exp-input"]}
                   />
@@ -164,6 +168,7 @@ export function ExperienceEnquiryModal({
                       name="phone"
                       type="tel"
                       required
+                      pattern={PHONE_PATTERN} title={PHONE_TITLE}
                       placeholder="+91"
                       className={styles["exp-input"]}
                     />
@@ -175,13 +180,15 @@ export function ExperienceEnquiryModal({
                     <label className={styles["exp-label"]} htmlFor="exp-date">
                       Preferred Date (Optional)
                     </label>
-                    <input
-                      id="exp-date"
-                      name="date"
-                      type="text"
-                      placeholder="e.g. Next month, specific weekend"
-                      className={styles["exp-input"]}
-                    />
+                    <div className={styles["exp-date"]}>
+                      <CustomDatePicker
+                        id="exp-date"
+                        name="date"
+                        value={preferredDate}
+                        onChange={setPreferredDate}
+                        placeholder="Select a date"
+                      />
+                    </div>
                   </div>
                   <div className={styles["exp-form-group"]}>
                     <label className={styles["exp-label"]} htmlFor="exp-guests">
@@ -190,8 +197,8 @@ export function ExperienceEnquiryModal({
                     <input
                       id="exp-guests"
                       name="guests"
-                      type="text"
-                      placeholder="e.g. 2, 8, 25 guests"
+                      type="number" min={1} max={MAX_GUESTS} step={1}
+                      placeholder="e.g. 8"
                       className={styles["exp-input"]}
                     />
                   </div>
@@ -220,6 +227,7 @@ export function ExperienceEnquiryModal({
                     {!isSubmitting && <span className="btn-arrow">→</span>}
                   </button>
                 </div>
+                {guard}
               </form>
             )}
           </div>

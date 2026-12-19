@@ -4,6 +4,8 @@ import Image, { getImageProps, type ImageLoader, type ImageProps } from "next/im
 import { preload as preloadResource } from "react-dom";
 import { getImageBlurSvg } from "next/dist/shared/lib/image-blur-svg";
 import { HERO_IMAGES } from "@/lib/content/heroImages";
+import { managedImage, useMediaManifest } from "./MediaManifestProvider";
+import { srcSetOf, type ManagedImage, type MediaManifest } from "@/lib/media/types";
 
 /** "resorts-hero" from "/images/heroes/resorts-hero.jpg" or a static import's "/_next/static/media/resorts-hero.<hash>.jpg". */
 const stemOf = (src: string) => src.split("/").pop()!.split(".")[0];
@@ -36,7 +38,10 @@ export function preloadHero(stem: string, priority: "high" | "low"): Promise<voi
   if (phone && window.matchMedia(PHONE).matches) stem = phone;
   let p = loading.get(stem);
   if (!p) {
-    const { srcSet, sizes } = getImageProps({ src: `/${stem}.jpg`, alt: "", fill: true, sizes: "100vw", loader: heroLoader }).props;
+    const managed = managedImage(stem);
+    const { srcSet, sizes } = managed
+      ? { srcSet: srcSetOf(managed.webp), sizes: "100vw" }
+      : getImageProps({ src: `/${stem}.jpg`, alt: "", fill: true, sizes: "100vw", loader: heroLoader }).props;
     const img = new window.Image();
     // Low for fetching ahead, so it never slows the page or a navigation the visitor is waiting on.
     img.fetchPriority = priority;
@@ -55,6 +60,11 @@ export function preloadHero(stem: string, priority: "high" | "low"): Promise<voi
  * a separate layer under the photo got drawn over it where the photo has a negative z-index.)
  */
 export function HeroImage({ alt, style, ...props }: ImageProps) {
+  const manifest = useMediaManifest();
+  const stem = stemOf(srcOf(props.src));
+  // Published from Tavaro Management: that photo replaces the built-in one.
+  if (manifest[stem]) return <ManagedHeroImage stem={stem} manifest={manifest} alt={alt} style={style} {...props} />;
+
   const blur = entry(srcOf(props.src))?.blur;
   const preview = blur && {
     backgroundSize: "cover",
@@ -78,6 +88,70 @@ export function HeroImage({ alt, style, ...props }: ImageProps) {
     <picture>
       <source media={PHONE} srcSet={phoneSet} sizes={img.sizes} />
       <img {...img} alt={alt} loading={preload ? "eager" : img.loading} fetchPriority={preload ? "high" : img.fetchPriority} />
+    </picture>
+  );
+}
+
+/** Same contract as HeroImage, for a photo published from Tavaro Management (AVIF first, then WebP). */
+function ManagedHeroImage({
+  stem,
+  manifest,
+  alt,
+  style,
+  fill,
+  sizes = "100vw",
+  preload,
+  priority,
+  className,
+  width,
+  height,
+}: ImageProps & { stem: string; manifest: MediaManifest }) {
+  const image = manifest[stem] as ManagedImage;
+  // An upright phone version, if one is published too (e.g. "residences-hero-mobile").
+  const phone: ManagedImage | undefined = manifest[`${stem}-mobile`];
+  const eager = Boolean(preload || priority);
+  const largest = image.webp[image.webp.length - 1]?.[1];
+
+  if (eager) {
+    // AVIF where supported; browsers that can't use it ignore a typed preload.
+    preloadResource(image.avif[image.avif.length - 1]?.[1] ?? largest, {
+      as: "image",
+      type: "image/avif",
+      imageSrcSet: srcSetOf(image.avif),
+      imageSizes: sizes,
+      fetchPriority: "high",
+      ...(phone ? { media: `not all and ${PHONE}` } : {}),
+    });
+  }
+
+  const preview = image.blur
+    ? { backgroundSize: "cover", backgroundPosition: "center", backgroundImage: `url("${image.blur}")` }
+    : image.color
+      ? { backgroundColor: image.color }
+      : undefined;
+  const fillStyle = fill
+    ? { position: "absolute" as const, inset: 0, width: "100%", height: "100%", objectFit: "cover" as const }
+    : undefined;
+
+  return (
+    <picture>
+      {phone && <source media={PHONE} type="image/avif" srcSet={srcSetOf(phone.avif)} sizes={sizes} />}
+      {phone && <source media={PHONE} type="image/webp" srcSet={srcSetOf(phone.webp)} sizes={sizes} />}
+      <source type="image/avif" srcSet={srcSetOf(image.avif)} sizes={sizes} />
+      {/* Already resized and optimised by the backend, so no next/image here. */}
+      <img
+        src={largest}
+        srcSet={srcSetOf(image.webp)}
+        sizes={sizes}
+        alt={image.alt || (alt ?? "")}
+        className={className}
+        width={fill ? undefined : (width as number | undefined) ?? image.width}
+        height={fill ? undefined : (height as number | undefined) ?? image.height}
+        loading={eager ? "eager" : "lazy"}
+        fetchPriority={eager ? "high" : undefined}
+        decoding="async"
+        style={{ ...fillStyle, ...preview, ...(image.position ? { objectPosition: image.position } : {}), ...style }}
+      />
     </picture>
   );
 }

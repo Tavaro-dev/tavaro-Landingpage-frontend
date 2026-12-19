@@ -134,6 +134,11 @@
   grid-template-columns: 1fr 1fr;
   gap: 28px 24px;
 }
+/* Side by side, a label that wraps to two lines would push its field below its neighbour's: the label takes the
+   spare height instead, so the fields line up at the bottom while the labels stay at the top. */
+.offsite-form-grid > .offsite-form-group > .offsite-label {
+  flex: 1 0 auto;
+}
 .offsite-form-group {
   display: flex;
   flex-direction: column;
@@ -333,8 +338,9 @@
     gap: 4px;
   }
   .offsite-form-grid {
+    /* Stacked, each field's own bottom margin spaces it: a row gap on top would double the space. */
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 0;
   }
   .offsite-checkbox-row {
     padding: 12px;

@@ -73,6 +73,10 @@ export function CustomDatePicker({
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  // Every date on the site is for a visit, so nothing before today (YYYY-MM-DD strings compare in date order).
+  const today = formatDate(new Date());
+  const earliest = minDate && minDate > today ? minDate : today;
 
   const [position, setPosition] = useState<{
     top?: number;
@@ -202,13 +206,12 @@ export function CustomDatePicker({
     );
   };
 
-  const isPast = (day: number) => {
-    if (!minDate) return false;
-    const current = new Date(viewYear, viewMonth, day);
-    const min = parseDate(minDate);
-    min.setHours(0, 0, 0, 0);
-    return current < min;
-  };
+  const isPast = (day: number) => formatDate(new Date(viewYear, viewMonth, day)) < earliest;
+
+  // A date picked earlier can fall before the earliest one later (check-out, after check-in moves): block the submit.
+  useEffect(() => {
+    inputRef.current?.setCustomValidity(value && value < earliest ? "Please pick a later date." : "");
+  }, [value, earliest]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape" && isOpen) {
@@ -374,8 +377,19 @@ export function CustomDatePicker({
         </span>
       </button>
 
-      {/* Hidden native input for form compatibility */}
-      <input type="hidden" name={name} value={value} required={required} />
+      {/* Native input for the form. Not type="hidden": browsers skip validation on those, so `required`
+          and the earliest date would never stop a submit. Invisible, under the button, where the
+          browser's "fill in this field" bubble then points. */}
+      <input
+        ref={inputRef}
+        name={name}
+        value={value}
+        required={required}
+        onChange={() => {}}
+        tabIndex={-1}
+        aria-hidden="true"
+        style={{ position: "absolute", left: 0, bottom: 0, width: "100%", height: 1, opacity: 0, pointerEvents: "none" }}
+      />
 
       {popoverPortal}
     </div>

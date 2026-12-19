@@ -14,6 +14,7 @@ import {
   SETTING_PREFERENCES,
 } from "../content/underTheSkyForm";
 import styles from "./UnderTheSkyModal.module.css";
+import { MAX_GUESTS, isGuestCount, isPhone } from "@/lib/enquiry/rules";
 
 const FIELD: FormFieldClassNames = { group: styles["uts-form-group"], label: styles["uts-label"], error: styles["uts-error-msg"] };
 
@@ -37,7 +38,7 @@ export function UnderTheSkyModal({ isOpen, onClose }: UnderTheSkyModalProps) {
     setFormData((prev) => ({ ...prev, [key]: value }));
     setErrors((prev) => (prev[key as string] ? { ...prev, [key]: "" } : prev));
   };
-  const { submit, reset, isSubmitting, submitted, error: submitError, isDemo } = useEnquirySubmit();
+  const { submit, reset, isSubmitting, submitted, error: submitError, isDemo, guard } = useEnquirySubmit();
 
   const handleCheckboxToggle = (value: string) => {
     setFormData((prev) => {
@@ -59,7 +60,7 @@ export function UnderTheSkyModal({ isOpen, onClose }: UnderTheSkyModalProps) {
       newErrors.planningOtherText = "Please specify what you are planning";
     }
     if (!formData.preferredDate) newErrors.preferredDate = "Please select a preferred date";
-    if (!formData.expectedGuests?.trim()) newErrors.expectedGuests = "Please enter expected guest count";
+    if (!isGuestCount(formData.expectedGuests?.trim() ?? "")) newErrors.expectedGuests = "Please enter expected guest count";
     if (formData.settingPreferences.length === 0) {
       newErrors.settingPreferences = "Please select at least one setting preference";
     }
@@ -72,6 +73,7 @@ export function UnderTheSkyModal({ isOpen, onClose }: UnderTheSkyModalProps) {
     const newErrors: Record<string, string> = {};
     if (!formData.name.trim()) newErrors.name = "Full Name is required";
     if (!formData.phoneNumber.trim()) newErrors.phoneNumber = "Phone Number is required";
+    else if (!isPhone(formData.phoneNumber.trim())) newErrors.phoneNumber = "Please enter a valid phone number";
     if (formData.emailAddress?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.emailAddress)) {
       newErrors.emailAddress = "Please enter a valid email address";
     }
@@ -212,7 +214,7 @@ export function UnderTheSkyModal({ isOpen, onClose }: UnderTheSkyModalProps) {
                         {(field) => (
                           <input
                             {...field}
-                            type="text"
+                            type="number" min={1} max={MAX_GUESTS} step={1}
                             className={styles["uts-input"]}
                             placeholder="e.g. 25"
                             value={formData.expectedGuests}
@@ -315,6 +317,7 @@ export function UnderTheSkyModal({ isOpen, onClose }: UnderTheSkyModalProps) {
                     {submitError}
                   </div>
                 )}
+                {guard}
               </form>
             )}
           </div>

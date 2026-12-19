@@ -183,3 +183,151 @@ describe('Enquiry Service', () => {
     });
   });
 });
+
+describe('Enquire page inbox routing', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('sends the root-domain Contact form by the interest picked; a brand site still wins', async () => {
+    vi.resetModules();
+    vi.stubEnv('LEKVYA_KEY_RESORT', 'pk_resort');
+    vi.stubEnv('LEKVYA_KEY_RESIDENCES', 'pk_residences');
+    vi.stubEnv('LEKVYA_KEY_MARE', 'pk_mare');
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal('fetch', fetchMock);
+    const { submitEnquiryAction } = await import('../../app/actions/enquiry');
+    const send = (interest: string, site?: string) =>
+      submitEnquiryAction({ type: 'contact', data: { name: 'J', email: 'j@example.com', phone: '9876543210', interest } }, site);
+    const keyOf = (i: number) => JSON.parse(fetchMock.mock.calls[i][1].body).publicKey;
+
+    await send('A Residence');
+    await send('Màre');
+    await send('Something Else');
+    await send('A Residence', 'mare');
+    expect([0, 1, 2, 3].map(keyOf)).toEqual(['pk_residences', 'pk_mare', 'pk_resort', 'pk_mare']);
+  });
+});
+
+describe('Enquiry Service via the Tavaro backend', () => {
+  let fetchMock: ReturnType<typeof vi.fn>;
+  const payload = {
+    type: 'contact' as const,
+    data: { name: 'Jane Doe', email: 'jane@example.com', phone: '1234567890', interest: 'Booking a Stay' },
+  };
+
+  beforeEach(() => {
+    vi.resetModules();
+    vi.stubEnv('TAVARO_API_URL', 'http://api:3000/');
+    vi.stubEnv('TAVARO_API_KEY', 'k'.repeat(64));
+    vi.stubEnv('LEKVYA_KEY_RESORT', 'pk_should_not_be_used');
+    fetchMock = vi.fn().mockResolvedValue({ status: 202, json: async () => ({ referenceNo: 'TAV-ABCD-2345' }) });
+    vi.stubGlobal('fetch', fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('sends the enquiry to the backend with the API key and returns its reference', async () => {
+    const { enquiryService, BackendEnquiryService } = await import('../../lib/enquiry/service');
+    expect(enquiryService).toBeInstanceOf(BackendEnquiryService);
+
+    const result = await enquiryService.submitEnquiry(payload, 'residences', {
+      ip: '203.0.113.9',
+      pageUrl: 'https://residences.tavaro.in/?utm_source=instagram&x=1',
+    });
+
+    expect(result).toMatchObject({ success: true, referenceNo: 'TAV-ABCD-2345' });
+    expect(result.message).toContain('TAV-ABCD-2345');
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('http://api:3000/public/forms');
+    expect(init.headers['X-Api-Key']).toBe('k'.repeat(64));
+    expect(JSON.parse(init.body)).toEqual({
+      form: payload,
+      site: 'residences',
+      pageUrl: 'https://residences.tavaro.in/?utm_source=instagram&x=1',
+      utm: { utm_source: 'instagram' },
+      client: { ip: '203.0.113.9' },
+    });
+  });
+
+  it('passes on the backend’s "too many enquiries" message', async () => {
+    fetchMock.mockResolvedValue({ status: 429, json: async () => ({ message: 'Please try again a little later.' }) });
+    const { enquiryService } = await import('../../lib/enquiry/service');
+    expect(await enquiryService.submitEnquiry(payload)).toMatchObject({
+      success: false,
+      message: 'Please try again a little later.',
+    });
+  });
+
+  it('sends straight to Lekvya when the backend is unreachable or failing', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { enquiryService } = await import('../../lib/enquiry/service');
+    for (const backend of [() => Promise.reject(new Error('ECONNREFUSED')), () => Promise.resolve({ status: 502 })]) {
+      fetchMock.mockReset();
+      fetchMock.mockImplementationOnce(backend).mockResolvedValueOnce({ ok: true });
+      const result = await enquiryService.submitEnquiry(payload);
+      expect(result.success).toBe(true);
+      expect(fetchMock.mock.calls[1][0]).toBe(LEKVYA.sendFormUrl);
+      expect(JSON.parse(fetchMock.mock.calls[1][1].body).publicKey).toBe('pk_should_not_be_used');
+    }
+  });
+
+  it('does not fall back on a rejected enquiry (4xx), and fails kindly with no Lekvya key', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    fetchMock.mockResolvedValue({ status: 422, json: async () => ({}) });
+    let { enquiryService } = await import('../../lib/enquiry/service');
+    expect((await enquiryService.submitEnquiry(payload)).success).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    vi.resetModules();
+    vi.stubEnv('LEKVYA_KEY_RESORT', '');
+    fetchMock.mockReset().mockRejectedValue(new Error('ECONNREFUSED'));
+    ({ enquiryService } = await import('../../lib/enquiry/service'));
+    const result = await enquiryService.submitEnquiry(payload);
+    expect(result.success).toBe(false);
+    expect(result.message).toContain('+91');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Enquiry bot protection', () => {
+  const payload = {
+    type: 'contact' as const,
+    data: { name: 'Bot', email: 'bot@example.com', phone: '1', interest: 'x' },
+  };
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('quietly ignores a filled honeypot when sending to Lekvya directly', async () => {
+    vi.resetModules();
+    vi.stubEnv('TAVARO_API_URL', '');
+    vi.stubEnv('LEKVYA_KEY_RESORT', 'pk_test');
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const { enquiryService } = await import('../../lib/enquiry/service');
+    const result = await enquiryService.submitEnquiry(payload, undefined, { honeypot: 'http://spam' });
+    expect(result.success).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('passes the honeypot and Turnstile token to the backend, and its verification message back', async () => {
+    vi.resetModules();
+    vi.stubEnv('TAVARO_API_URL', 'http://api:3000');
+    vi.stubEnv('TAVARO_API_KEY', 'k'.repeat(64));
+    const fetchMock = vi.fn().mockResolvedValue({
+      status: 400,
+      json: async () => ({ code: 'VERIFICATION_FAILED', message: 'Please complete the verification and try again.' }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const { enquiryService } = await import('../../lib/enquiry/service');
+    const result = await enquiryService.submitEnquiry(payload, undefined, { turnstileToken: 'tok', honeypot: 'x' });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ turnstileToken: 'tok', honeypot: 'x' });
+    expect(result).toEqual({ success: false, message: 'Please complete the verification and try again.', isDemo: false });
+  });
+});

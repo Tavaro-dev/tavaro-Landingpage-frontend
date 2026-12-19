@@ -7,7 +7,7 @@ import { BookingRequestSchema } from "../../lib/booking/types";
 import { paymentService } from "../../lib/payment/service";
 import { bookingService } from "../../lib/booking/service";
 import type { BookingQuote } from "../../lib/booking/types";
-import { QuoteRequestSchema } from "../../lib/booking/types";
+import { QuoteRequestSchema, TicketDetailsSchema } from "../../lib/booking/types";
 import { DEMO_SERVICES } from "../../lib/env";
 
 export async function processPaymentAction(req: unknown): Promise<PaymentResult> {
@@ -50,12 +50,15 @@ export async function createBookingAction(req: unknown): Promise<BookingResult> 
   return bookingService.createBooking(result.data);
 }
 
-export async function createTicketBookingAction() {
+export async function createTicketBookingAction(details?: unknown) {
   if (!DEMO_SERVICES) {
     return {
       success: false,
       error: "Ticket booking is disabled in production. Please contact us directly.",
     };
+  }
+  if (!TicketDetailsSchema.safeParse(details).success) {
+    return { success: false, error: "Please check your details and try again." };
   }
   return {
     success: true,

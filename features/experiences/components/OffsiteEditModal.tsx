@@ -24,7 +24,7 @@ export function OffsiteEditModal({ isOpen, onClose }: OffsiteEditModalProps) {
   const [step, setStep] = useState<1 | 2>(1);
   const [formData, setFormData] = useState<OffsiteEditFormData>(INITIAL_OFFSITE_FORM_DATA);
   const [errors, setErrors] = useState<OffsiteErrors>({});
-  const { submit, reset, isSubmitting, submitted, error: submitError, isDemo } = useEnquirySubmit();
+  const { submit, reset, isSubmitting, submitted, error: submitError, isDemo, guard } = useEnquirySubmit();
 
   // Update one field and clear its error.
   const setField = <K extends keyof OffsiteEditFormData>(key: K, value: OffsiteEditFormData[K]) => {
@@ -138,6 +138,7 @@ export function OffsiteEditModal({ isOpen, onClose }: OffsiteEditModalProps) {
                     {submitError}
                   </div>
                 )}
+                {guard}
               </form>
             )}
           </div>

@@ -1,13 +1,14 @@
 import { useId, useState } from "react";
 import { formatInr } from "@/lib/format";
 import { createTicketBookingAction } from "@/app/actions/transaction";
-import { PAYMENT_METHODS } from "./shared";
+import { PAYMENT_METHODS, type Details } from "./shared";
 import styles from "./ticket-booking.module.css";
 
 export function PaymentStep({
   eventTitle,
   total,
   ticketCount,
+  details,
   method,
   onMethod,
   onPaid,
@@ -16,6 +17,7 @@ export function PaymentStep({
   eventTitle: string;
   total: number;
   ticketCount: number;
+  details: Details;
   method: string;
   onMethod: (m: string) => void;
   onPaid: (reference?: string) => void;
@@ -30,7 +32,7 @@ export function PaymentStep({
     setError(null);
     setIsProcessing(true);
     try {
-      const res = await createTicketBookingAction();
+      const res = await createTicketBookingAction(details);
       if (!res.success) {
         setError(res.error || "An error occurred");
         return;

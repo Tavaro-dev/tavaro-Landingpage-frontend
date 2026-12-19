@@ -332,6 +332,20 @@
   color: var(--on-surface-muted);
 }
 
+.footer-credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--surface-line);
+  transition: color 0.3s, text-decoration-color 0.3s;
+}
+
+.footer-credit a:hover,
+.footer-credit a:focus-visible {
+  color: var(--gold-dark, var(--gold));
+  text-decoration-color: currentColor;
+}
+
 .footer-bottom :global(.footer-legal) {
   display: flex;
   gap: 22px;

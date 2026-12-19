@@ -12,6 +12,7 @@ import { processPaymentAction, createBookingAction, createQuoteAction } from "@/
 
 import { DomainError } from "@/lib/api/errors";
 import styles from "./booking.module.css";
+import { TEXT_PATTERN, PHONE_PATTERN, PHONE_TITLE } from "@/lib/enquiry/rules";
 
 const STEPS = ["Enhance", "Complete", "Confirm"] as const;
 
@@ -261,7 +262,7 @@ export function CheckoutFlow() {
               <div className={`form-grid ${styles["step-form"]}`}>
                 <div className="field">
                   <label htmlFor={fieldId("name")}>Full Name</label>
-                  <input id={fieldId("name")} name="name" defaultValue={guestDetails.name} type="text" autoComplete="name" required />
+                  <input id={fieldId("name")} name="name" defaultValue={guestDetails.name} type="text" autoComplete="name" required pattern={TEXT_PATTERN} title="Please fill in this field." />
                 </div>
                 <div className="field">
                   <label htmlFor={fieldId("email")}>Email</label>
@@ -269,7 +270,7 @@ export function CheckoutFlow() {
                 </div>
                 <div className="field full">
                   <label htmlFor={fieldId("phone")}>Phone</label>
-                  <input id={fieldId("phone")} name="phone" defaultValue={guestDetails.phone} type="tel" autoComplete="tel" required />
+                  <input id={fieldId("phone")} name="phone" defaultValue={guestDetails.phone} type="tel" autoComplete="tel" required pattern={PHONE_PATTERN} title={PHONE_TITLE} />
                 </div>
               </div>
 

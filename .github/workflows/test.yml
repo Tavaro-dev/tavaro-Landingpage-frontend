@@ -1,10 +1,10 @@
 name: Testing
 
+# Run by docker.yml before it builds the image (pushes and pull requests to main and backup1),
+# so an image is never published from code that fails its tests. Can also be started by hand.
 on:
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+  workflow_call:
+  workflow_dispatch:
 
 jobs:
   test:
@@ -17,7 +17,7 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
-        node-version: '20'
+        node-version: '24' # same as the Docker image
         cache: 'npm'
 
     - name: Install dependencies

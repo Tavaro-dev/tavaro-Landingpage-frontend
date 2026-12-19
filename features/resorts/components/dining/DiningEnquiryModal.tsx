@@ -10,6 +10,7 @@ import { ThankYou } from "@/components/shared/ThankYou";
 import { useEnquirySubmit } from "@/lib/enquiry/useEnquirySubmit";
 import styles from "./DiningEnquiryModal.module.css";
 import gstyles from "../enquiry.module.css";
+import { TEXT_PATTERN, CONTACT_PATTERN, MAX_GUESTS } from "@/lib/enquiry/rules";
 
 interface DiningEnquiryModalProps {
   isOpen: boolean;
@@ -91,7 +92,7 @@ export function DiningEnquiryModal({ isOpen, onClose }: DiningEnquiryModalProps)
     diningStyle: "Curated Table",
     gatheringDescription: "",
   });
-  const { submit, reset, isSubmitting, submitted, error: submitError, isDemo } = useEnquirySubmit();
+  const { submit, reset, isSubmitting, submitted, error: submitError, isDemo, guard } = useEnquirySubmit();
 
   // Every close path (Escape, backdrop, ×, Close) goes through here, so the modal reopens on "discover".
   const close = () => {
@@ -180,6 +181,7 @@ export function DiningEnquiryModal({ isOpen, onClose }: DiningEnquiryModalProps)
                       type="text"
                       placeholder="e.g. Ananya Sharma"
                       required
+                      pattern={TEXT_PATTERN} title="Please fill in this field."
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     />
@@ -192,6 +194,8 @@ export function DiningEnquiryModal({ isOpen, onClose }: DiningEnquiryModalProps)
                       type="text"
                       placeholder="+91 998 998 3029 or Email"
                       required
+                      pattern={CONTACT_PATTERN}
+                      title="Please enter a phone number or an email address."
                       value={formData.contact}
                       onChange={(e) => setFormData({ ...formData, contact: e.target.value })}
                     />
@@ -212,7 +216,7 @@ export function DiningEnquiryModal({ isOpen, onClose }: DiningEnquiryModalProps)
                     <label htmlFor="dn-guests">Number of guests</label>
                     <input
                       id="dn-guests"
-                      type="number"
+                      type="number" min={1} max={MAX_GUESTS} step={1}
                       placeholder="10"
                       required
                       value={formData.guestCount}
@@ -227,6 +231,7 @@ export function DiningEnquiryModal({ isOpen, onClose }: DiningEnquiryModalProps)
                       type="text"
                       placeholder="e.g. Anniversary"
                       required
+                      pattern={TEXT_PATTERN} title="Please fill in this field."
                       value={formData.occasion}
                       onChange={(e) => setFormData({ ...formData, occasion: e.target.value })}
                     />
@@ -249,6 +254,7 @@ export function DiningEnquiryModal({ isOpen, onClose }: DiningEnquiryModalProps)
                       rows={4}
                       placeholder="Any specific preferences or ideas..."
                       required
+                      minLength={2}
                       value={formData.gatheringDescription}
                       onChange={(e) => setFormData({ ...formData, gatheringDescription: e.target.value })}
                     />
@@ -266,6 +272,7 @@ export function DiningEnquiryModal({ isOpen, onClose }: DiningEnquiryModalProps)
                     {isSubmitting ? "SUBMITTING..." : "SUBMIT ENQUIRY"} <span className="btn-arrow">→</span>
                   </button>
                 </div>
+                {guard}
               </form>
             )}
           </div>

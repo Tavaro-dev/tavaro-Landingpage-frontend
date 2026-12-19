@@ -5,6 +5,14 @@ import { CustomDatePicker } from "@/components/ui/CustomDatePicker";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import styles from "./accommodations.module.css";
 
+/** Check-out is at least one night after check-in (YYYY-MM-DD). */
+function dayAfter(date: string) {
+  if (!date) return undefined;
+  const [y, m, d] = date.split("-").map(Number);
+  const next = new Date(y, m - 1, d + 1);
+  return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-${String(next.getDate()).padStart(2, "0")}`;
+}
+
 const ROOM_TYPE_OPTIONS = [
   { value: "Any", label: "Any Room Type" },
   { value: "Executive Rooms", label: "Executive Rooms" },
@@ -76,14 +84,14 @@ export function RoomSearchForm({ onSearchSubmit }: RoomSearchFormProps = {}) {
           name="checkout"
           value={checkout}
           placeholder="Select check-out"
-          minDate={checkin}
+          minDate={dayAfter(checkin)}
           required
           onChange={(val) => setCheckout(val)}
         />
       </div>
       <div className="availability-field">
         <label htmlFor={fieldId("guests")}>Guests</label>
-        <input id={fieldId("guests")} name="guests" type="number" min={1} defaultValue={2} suppressHydrationWarning />
+        <input id={fieldId("guests")} name="guests" type="number" min={1} max={20} step={1} required defaultValue={2} suppressHydrationWarning />
       </div>
       <div className="availability-field">
         <label htmlFor={fieldId("roomType")}>Room Type</label>

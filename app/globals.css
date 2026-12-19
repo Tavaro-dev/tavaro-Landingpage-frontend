@@ -2943,6 +2943,25 @@ img[data-nimg="fill"]:not(.tw\:object-contain):not([src*=".png"]) {
   border-color: var(--gold-dark);
 }
 
+/* The dropdown and date picker are buttons, so they don't pick up the text fields' sizing above. Give them the
+   same box as the text fields of the form they sit in, so fields side by side share one underline. */
+.custom-select-trigger,
+.custom-datepicker-trigger {
+  padding: 12px 4px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.field .custom-select-trigger,
+.field .custom-datepicker-trigger {
+  padding: 10px 2px 8px;
+  font-size: 15px;
+}
+.event-form-grid .field .custom-select-trigger,
+.event-form-grid .field .custom-datepicker-trigger {
+  padding: 12px 4px;
+  font-size: 14.5px;
+}
+
 .event-form-grid .field.full {
   grid-column: 1 / -1;
 }
@@ -3165,8 +3184,10 @@ img[data-nimg="fill"]:not(.tw\:object-contain):not([src*=".png"]) {
 @media (pointer: coarse) {
   input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]),
   select,
-  textarea {
-    font-size: 16px;
+  textarea,
+  .custom-select-trigger,
+  .custom-datepicker-trigger {
+    font-size: 16px; /* the dropdown and date picker too, so they stay the height of the fields beside them */
   }
   .btn {
     min-height: 40px;

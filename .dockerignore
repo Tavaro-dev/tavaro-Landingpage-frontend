@@ -1,0 +1,19 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+test-results
+playwright-report
+coverage
+*.log
+.DS_Store
+# Not needed to build the site
+scratch
+e2e
+tests
+blob-report
+.claude
+.vscode
+.github
