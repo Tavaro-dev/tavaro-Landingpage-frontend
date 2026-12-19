@@ -1,19 +1,30 @@
 import { useId, type FormEvent } from "react";
 import { type Details } from "./shared";
+import { TEXT_PATTERN, PHONE_PATTERN, PHONE_TITLE, POSTAL_PATTERN } from "@/lib/enquiry/rules";
 import styles from "./ticket-booking.module.css";
 
-type Field = { name: keyof Details; label: string; type: string; autoComplete: string; full?: boolean; inputMode?: "numeric" };
+type Field = {
+  name: keyof Details;
+  label: string;
+  type: string;
+  autoComplete: string;
+  full?: boolean;
+  inputMode?: "numeric";
+  pattern?: string;
+  title?: string;
+};
 
+const TEXT = { pattern: TEXT_PATTERN, title: "Please fill in this field." };
 const CONTACT: Field[] = [
-  { name: "name", label: "Full Name", type: "text", autoComplete: "name", full: true },
+  { name: "name", label: "Full Name", type: "text", autoComplete: "name", full: true, ...TEXT },
   { name: "email", label: "Email", type: "email", autoComplete: "email" },
-  { name: "phone", label: "Phone", type: "tel", autoComplete: "tel" },
+  { name: "phone", label: "Phone", type: "tel", autoComplete: "tel", pattern: PHONE_PATTERN, title: PHONE_TITLE },
 ];
 const BILLING: Field[] = [
-  { name: "address", label: "Address", type: "text", autoComplete: "street-address", full: true },
-  { name: "city", label: "City", type: "text", autoComplete: "address-level2" },
-  { name: "state", label: "State", type: "text", autoComplete: "address-level1" },
-  { name: "postal", label: "Postal Code", type: "text", autoComplete: "postal-code", inputMode: "numeric" },
+  { name: "address", label: "Address", type: "text", autoComplete: "street-address", full: true, ...TEXT },
+  { name: "city", label: "City", type: "text", autoComplete: "address-level2", ...TEXT },
+  { name: "state", label: "State", type: "text", autoComplete: "address-level1", ...TEXT },
+  { name: "postal", label: "Postal Code", type: "text", autoComplete: "postal-code", inputMode: "numeric", pattern: POSTAL_PATTERN, title: "Please enter a 6-digit PIN code." },
 ];
 
 export function DetailsStep({ details, onSubmit, onBack }: { details: Details; onSubmit: (d: Details) => void; onBack: () => void }) {

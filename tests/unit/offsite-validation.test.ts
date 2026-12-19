@@ -29,7 +29,7 @@ describe("Offsite Edit validation", () => {
   });
 
   it("checks contact details and email format", () => {
-    const contact = { ...brief, name: "A", company: "B", contactNumber: "1", designation: "C", email: "a@b.co" };
+    const contact = { ...brief, name: "A", company: "B", contactNumber: "+91 98765 43210", designation: "C", email: "a@b.co" };
     expect(validateOffsiteContact(contact)).toEqual({});
     expect(validateOffsiteContact({ ...contact, email: "nope" }).email).toBe("Please enter a valid email address");
     expect(Object.keys(validateOffsiteContact(EMPTY)).length).toBe(5);

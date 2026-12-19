@@ -199,7 +199,7 @@ describe('Enquire page inbox routing', () => {
     vi.stubGlobal('fetch', fetchMock);
     const { submitEnquiryAction } = await import('../../app/actions/enquiry');
     const send = (interest: string, site?: string) =>
-      submitEnquiryAction({ type: 'contact', data: { name: 'J', email: 'j@example.com', phone: '1', interest } }, site);
+      submitEnquiryAction({ type: 'contact', data: { name: 'J', email: 'j@example.com', phone: '9876543210', interest } }, site);
     const keyOf = (i: number) => JSON.parse(fetchMock.mock.calls[i][1].body).publicKey;
 
     await send('A Residence');

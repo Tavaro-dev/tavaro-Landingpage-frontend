@@ -41,7 +41,8 @@ test.describe('Accessibility Regressions', () => {
     const dialog = page.getByRole('dialog', { name: /^\w+ \d{4}$/ });
     await expect(dialog).toBeVisible();
     
-    // Select a date
+    // Select a date: next month, as past days are disabled
+    await dialog.getByRole("button", { name: "Next Month" }).click();
     const dayBtn = dialog.getByRole('button').filter({ hasText: /^15$/ }).first();
     await dayBtn.click();
     await expect(dialog).toBeHidden();

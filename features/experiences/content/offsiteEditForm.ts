@@ -1,3 +1,4 @@
+import { isPhone } from "../../../lib/enquiry/rules";
 export type OffsiteEditFormData = {
   // Step 1: Event Brief
   planningType: string;
@@ -134,6 +135,7 @@ export function validateOffsiteContact(d: OffsiteEditFormData): OffsiteErrors {
   if (!d.name.trim()) e.name = "Full Name is required";
   if (!d.company.trim()) e.company = "Company Name is required";
   if (!d.contactNumber.trim()) e.contactNumber = "Contact Number is required";
+  else if (!isPhone(d.contactNumber.trim())) e.contactNumber = "Please enter a valid phone number";
   if (!d.designation.trim()) e.designation = "Designation is required";
   if (!d.email.trim()) e.email = "Email ID is required";
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) e.email = "Please enter a valid email address";

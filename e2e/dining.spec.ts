@@ -43,6 +43,8 @@ test.describe('Dining Enquiry Flow', () => {
     } else {
       await dateTrigger.click();
     }
+    // Next month: past days are disabled.
+    await page.getByRole('button', { name: 'Next Month' }).click();
     await page.getByRole('button').filter({ hasText: /^15$/ }).click();
     
     // Fill guests and occasion

@@ -6,6 +6,7 @@ import { Modal } from "@/components/ui/Modal";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import { CustomDatePicker } from "@/components/ui/CustomDatePicker";
 import { useEnquirySubmit } from "@/lib/enquiry/useEnquirySubmit";
+import { TEXT_PATTERN, PHONE_PATTERN, PHONE_TITLE, MAX_GUESTS } from "@/lib/enquiry/rules";
 
 interface PlanEventModalProps {
   isOpen: boolean;
@@ -100,6 +101,7 @@ export default function PlanEventModal({ isOpen, onClose }: PlanEventModalProps)
                   id={fieldId("name")}
                   type="text"
                   required
+                  pattern={TEXT_PATTERN} title="Please fill in this field."
                   placeholder="Enter your name"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -112,6 +114,7 @@ export default function PlanEventModal({ isOpen, onClose }: PlanEventModalProps)
                   id={fieldId("phone")}
                   type="tel"
                   required
+                  pattern={PHONE_PATTERN} title={PHONE_TITLE}
                   placeholder="+91 98765 43210"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -147,6 +150,7 @@ export default function PlanEventModal({ isOpen, onClose }: PlanEventModalProps)
                   value={formData.eventDate}
                   onChange={(val) => setFormData({ ...formData, eventDate: val })}
                   placeholder="Select date"
+                  required
                 />
               </div>
 
@@ -154,9 +158,9 @@ export default function PlanEventModal({ isOpen, onClose }: PlanEventModalProps)
                 <label htmlFor={fieldId("guestCount")}>Guest Count *</label>
                 <input
                   id={fieldId("guestCount")}
-                  type="text"
+                  type="number" min={1} max={MAX_GUESTS} step={1}
                   required
-                  placeholder="e.g. 50 guests"
+                  placeholder="e.g. 50"
                   value={formData.guestCount}
                   onChange={(e) => setFormData({ ...formData, guestCount: e.target.value })}
                 />

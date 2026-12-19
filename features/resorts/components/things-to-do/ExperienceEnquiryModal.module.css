@@ -62,9 +62,10 @@
   gap: 16px;
 }
 
-/* Side-by-side fields keep their boxes level when one label wraps to two lines. */
-.exp-form-row > .exp-form-group {
-  justify-content: flex-end;
+/* Side-by-side fields keep their boxes level when one label wraps to two lines: the label takes the spare
+   height, so the boxes line up at the bottom and the labels stay level at the top. */
+.exp-form-row > .exp-form-group > .exp-label {
+  flex: 1 0 auto;
 }
 
 .exp-label {
@@ -90,6 +91,14 @@
   box-sizing: border-box;
   outline: none;
   transition: border-color 0.2s ease;
+}
+
+/* One height for every single-line box: a dropdown and the date picker otherwise come out shorter. */
+.exp-input,
+.exp-select,
+.exp-date :global(.custom-datepicker-trigger) {
+  height: calc(1.5em + 22px);
+  line-height: 1.5;
 }
 
 [data-theme="light"] .exp-input,
@@ -191,9 +200,10 @@
   .exp-modal-body {
     padding: 20px;
   }
+  /* Stacked, each field's own bottom margin spaces it: a row gap on top would double the space. */
   .exp-form-row {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 0;
   }
 }
 

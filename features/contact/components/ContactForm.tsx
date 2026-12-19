@@ -6,6 +6,7 @@ import { CustomSelect } from "@/components/ui/CustomSelect";
 import { useEnquirySubmit } from "@/lib/enquiry/useEnquirySubmit";
 import styles from "./ContactForm.module.css";
 import { INTEREST_OPTIONS } from "../interests";
+import { TEXT_PATTERN, PHONE_PATTERN, PHONE_TITLE } from "@/lib/enquiry/rules";
 
 const ROOM_OPTIONS = [
   { value: "", label: "Select no. of rooms" },
@@ -32,7 +33,7 @@ export default function ContactForm() {
   return (
     <form
       ref={formRef}
-      className="split-body"
+      className={`split-body ${styles.card}`}
       onSubmit={async (e) => {
         e.preventDefault();
         
@@ -51,18 +52,31 @@ export default function ContactForm() {
         });
       }}
     >
+      <div className={styles.head}>
+        <p className="eyebrow">Enquiry form</p>
+        <p className={styles.note}>
+          Fields marked <span className={styles.required} aria-hidden="true">*</span> are required.
+        </p>
+      </div>
+
       <div className="form-grid">
         <div className="field">
-          <label htmlFor={fieldId("name")}>Full Name</label>
-          <input id={fieldId("name")} name="name" type="text" autoComplete="name" required disabled={submitted} suppressHydrationWarning />
+          <label htmlFor={fieldId("name")}>
+            Full Name <span className={styles.required} aria-hidden="true">*</span>
+          </label>
+          <input id={fieldId("name")} name="name" type="text" autoComplete="name" placeholder="Your full name" required pattern={TEXT_PATTERN} title="Please fill in this field." disabled={submitted} suppressHydrationWarning />
         </div>
         <div className="field">
-          <label htmlFor={fieldId("email")}>Email</label>
-          <input id={fieldId("email")} name="email" type="email" autoComplete="email" required disabled={submitted} suppressHydrationWarning />
+          <label htmlFor={fieldId("email")}>
+            Email <span className={styles.required} aria-hidden="true">*</span>
+          </label>
+          <input id={fieldId("email")} name="email" type="email" autoComplete="email" placeholder="you@example.com" required disabled={submitted} suppressHydrationWarning />
         </div>
         <div className="field">
-          <label htmlFor={fieldId("phone")}>Phone / WhatsApp</label>
-          <input id={fieldId("phone")} name="phone" type="tel" autoComplete="tel" required disabled={submitted} suppressHydrationWarning />
+          <label htmlFor={fieldId("phone")}>
+            Phone / WhatsApp <span className={styles.required} aria-hidden="true">*</span>
+          </label>
+          <input id={fieldId("phone")} name="phone" type="tel" autoComplete="tel" placeholder="+91 98765 43210" required pattern={PHONE_PATTERN} title={PHONE_TITLE} disabled={submitted} suppressHydrationWarning />
         </div>
         <div className="field">
           <label htmlFor={fieldId("interest")}>I&apos;m interested in</label>
@@ -103,7 +117,7 @@ export default function ContactForm() {
 
         <div className="field full">
           <label htmlFor={fieldId("message")}>Message / Details</label>
-          <textarea id={fieldId("message")} name="message" rows={4} disabled={submitted || isSubmitting} suppressHydrationWarning />
+          <textarea id={fieldId("message")} name="message" rows={4} placeholder="Dates, number of guests, the occasion, or anything else we should know" disabled={submitted || isSubmitting} suppressHydrationWarning />
         </div>
       </div>
       
@@ -113,9 +127,11 @@ export default function ContactForm() {
         </div>
       )}
 
-      <button type="submit" className="btn solid tw:mt-[28px]" disabled={submitted || isSubmitting} suppressHydrationWarning>
-        {isSubmitting ? "SUBMITTING..." : "ENQUIRE"} <span className="btn-arrow">→</span>
-      </button>
+      <div className={styles.actions}>
+        <button type="submit" className="btn solid" disabled={submitted || isSubmitting} suppressHydrationWarning>
+          {isSubmitting ? "SUBMITTING..." : "ENQUIRE"} <span className="btn-arrow">→</span>
+        </button>
+      </div>
       <ThankYouModal
         open={submitted}
         isDemo={isDemo}

@@ -7,6 +7,7 @@ import { Modal } from "@/components/ui/Modal";
 import { useEnquirySubmit } from "@/lib/enquiry/useEnquirySubmit";
 import styles from "./ExperienceEnquiryModal.module.css";
 import gstyles from "../enquiry.module.css";
+import { TEXT_PATTERN, PHONE_PATTERN, PHONE_TITLE, MAX_GUESTS } from "@/lib/enquiry/rules";
 
 interface ExperienceEnquiryModalProps {
   isOpen: boolean;
@@ -138,6 +139,7 @@ export function ExperienceEnquiryModal({
                     name="name"
                     type="text"
                     required
+                    pattern={TEXT_PATTERN} title="Please fill in this field."
                     placeholder="Your name"
                     className={styles["exp-input"]}
                   />
@@ -166,6 +168,7 @@ export function ExperienceEnquiryModal({
                       name="phone"
                       type="tel"
                       required
+                      pattern={PHONE_PATTERN} title={PHONE_TITLE}
                       placeholder="+91"
                       className={styles["exp-input"]}
                     />
@@ -194,8 +197,8 @@ export function ExperienceEnquiryModal({
                     <input
                       id="exp-guests"
                       name="guests"
-                      type="text"
-                      placeholder="e.g. 2, 8, 25 guests"
+                      type="number" min={1} max={MAX_GUESTS} step={1}
+                      placeholder="e.g. 8"
                       className={styles["exp-input"]}
                     />
                   </div>

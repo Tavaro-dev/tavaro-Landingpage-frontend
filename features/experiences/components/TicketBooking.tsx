@@ -95,6 +95,7 @@ export function TicketBooking({ event }: { event: EventItem }) {
               eventTitle={event.title}
               total={total}
               ticketCount={ticketCount}
+              details={details}
               method={method}
               onMethod={setMethod}
               onBack={() => goTo(3)}

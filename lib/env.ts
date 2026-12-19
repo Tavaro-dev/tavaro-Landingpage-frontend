@@ -12,6 +12,35 @@ export const CONTACT = {
 } as const;
 
 /**
+ * Each section's own phone (also its WhatsApp) and email, shown in the footer on that section's pages.
+ * Leave one blank and the section shows the group's (CONTACT above). Write the phone as it should read,
+ * e.g. "+91 98765 43210": the call and WhatsApp links are made from its digits.
+ * Emails from the client (Dec 2026). TODO: phone numbers for resort, experiences, wellness and mare, and
+ * wellness's email: none given yet, so those show the group's.
+ */
+const SECTION_CONTACTS: Record<Section, { phone: string; email: string }> = {
+  resort: { phone: "", email: "celebrate@tavaro.in" },
+  // Phone from the Project Leela brochure (Bhairavi Realty, the developer).
+  residences: { phone: "+91 77028 89926", email: "residences@tavaro.in" },
+  experiences: { phone: "", email: "exp@tavaro.in" },
+  wellness: { phone: "", email: "" },
+  mare: { phone: "", email: "marecoffee.hyd@gmail.com" },
+};
+
+/** The contact details for a section's pages; the group's on the group pages or for any blank. */
+export function contactFor(section?: Section) {
+  const own = section ? SECTION_CONTACTS[section] : undefined;
+  if (!own?.phone) return { ...CONTACT, email: own?.email || CONTACT.email };
+  const digits = own.phone.replace(/\D/g, "");
+  return {
+    phone: own.phone,
+    phoneHref: `tel:+${digits}`,
+    whatsappHref: `https://wa.me/${digits}`,
+    email: own.email || CONTACT.email,
+  };
+}
+
+/**
  * Lekvya public form API — safe for server-side enquiry submissions. Each key delivers to its own inbox:
  * a form sent from a brand site (lib/subdomains.ts) uses that brand's key. The resort key is the default:
  * it also takes the group pages (home, About, Contact) and any brand without a key of its own.

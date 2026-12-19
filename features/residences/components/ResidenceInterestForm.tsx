@@ -5,6 +5,7 @@ import { ThankYou } from "@/components/shared/ThankYou";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import { useEnquirySubmit } from "@/lib/enquiry/useEnquirySubmit";
 import styles from "./ResidenceInterestForm.module.css";
+import { TEXT_PATTERN, PHONE_PATTERN, PHONE_TITLE } from "@/lib/enquiry/rules";
 
 const RESIDENCE_OPTIONS = [
   { value: "Leela by Tavaro Residences", label: "Leela by Tavaro Residences" },
@@ -85,6 +86,7 @@ export default function ResidenceInterestForm({
             autoComplete="name"
             placeholder="Your full name"
             required
+            pattern={TEXT_PATTERN} title="Please fill in this field."
             disabled={submitted}
             suppressHydrationWarning
           />
@@ -100,6 +102,7 @@ export default function ResidenceInterestForm({
             autoComplete="tel"
             placeholder="+91"
             required
+            pattern={PHONE_PATTERN} title={PHONE_TITLE}
             disabled={submitted}
             suppressHydrationWarning
           />
