@@ -57,8 +57,14 @@
 
 .exp-form-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* minmax(0, …): equal columns even when one field's text is long */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px;
+}
+
+/* Side-by-side fields keep their boxes level when one label wraps to two lines. */
+.exp-form-row > .exp-form-group {
+  justify-content: flex-end;
 }
 
 .exp-label {
@@ -97,6 +103,41 @@
 .exp-input:focus,
 .exp-select:focus,
 .exp-textarea:focus {
+  border-color: var(--gold);
+  outline: 1px solid var(--gold);
+}
+
+/* The shared date picker draws an underline; in this form it is boxed like the other fields. */
+.exp-date :global(.custom-datepicker-trigger) {
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--surface-line, rgba(201, 164, 90, 0.3));
+  border-radius: var(--radius, 2px);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 14px;
+  color: var(--on-surface);
+  transition: border-color 0.2s ease;
+}
+
+.exp-date :global(.custom-datepicker-trigger .placeholder-text),
+.exp-date :global(.custom-datepicker-trigger .selected-text) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.exp-date :global(.custom-datepicker-trigger .placeholder-text) {
+  color: var(--on-surface-muted);
+}
+
+[data-theme="light"] .exp-date :global(.custom-datepicker-trigger) {
+  background: #ffffff;
+  border-color: rgba(28, 24, 20, 0.2);
+  color: var(--ink, #1c1712);
+}
+
+.exp-date :global(.custom-datepicker-trigger:focus),
+.exp-date :global(.custom-datepicker-trigger.open) {
   border-color: var(--gold);
   outline: 1px solid var(--gold);
 }

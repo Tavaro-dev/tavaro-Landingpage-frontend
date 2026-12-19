@@ -148,7 +148,10 @@ describe("Things to Do Data Model", () => {
           email: "arjun@example.com",
           phone: "+91 9876543210",
           interest: "An Upcoming Experience",
-          message: "[Experience Request - Wellness] Preferred Date: Next month | Preferences: Sound healing retreat",
+          experience: "Wellness",
+          preferredDate: "2027-01-20",
+          guestCount: "8",
+          message: "Sound healing retreat",
         },
       };
 

@@ -8,6 +8,10 @@ export const ContactEnquirySchema = z.object({
   rooms: z.string().max(100).optional(),
   needCatering: z.boolean().optional(),
   message: z.string().max(2000).optional(),
+  /** Things to do (resort): the experience asked about, preferred date (YYYY-MM-DD) and group size. */
+  experience: z.string().max(100).optional(),
+  preferredDate: z.string().max(100).optional(),
+  guestCount: z.string().max(100).optional(),
 }).strict();
 
 export const DiningEnquirySchema = z.object({
