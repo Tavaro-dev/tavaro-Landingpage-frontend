@@ -4,8 +4,10 @@ import { PageHero } from "@/components/shared/PageHero";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { eventSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/metadata";
-import { EVENTS, getEvent, formatEventSchedule, isBookable, isPast, getFromPrice, getBookingDates } from "@/lib/content/events";
+import { EVENTS, formatEventSchedule, isBookable, isPast, getFromPrice, getBookingDates } from "@/lib/content/events";
+import { findEvent } from "@/lib/content/ticketed";
 import { formatInr } from "@/lib/format";
+import { BOOKING_URL } from "@/lib/env";
 
 export function generateStaticParams() {
   return EVENTS.map((event) => ({ slug: event.id }));
@@ -13,7 +15,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata(props: PageProps<"/experiences/[slug]">) {
   const { slug } = await props.params;
-  const event = getEvent(slug);
+  const event = await findEvent(slug);
   if (!event) return pageMetadata({ title: "Experience Not Found | Tavaro", description: "", path: "/experiences" });
   return pageMetadata({
     title: `${event.title} — Tavaro Experiences, Hyderabad`,
@@ -24,10 +26,10 @@ export async function generateMetadata(props: PageProps<"/experiences/[slug]">) 
 
 export default async function ExperienceDetailPage(props: PageProps<"/experiences/[slug]">) {
   const { slug } = await props.params;
-  const event = getEvent(slug);
+  const event = await findEvent(slug);
   if (!event) notFound();
 
-  const bookable = isBookable(event);
+  const bookable = isBookable(event) && BOOKING_URL !== "";
   const fromPrice = getFromPrice(event);
   const multipleSlots = getBookingDates(event).length > 1 || (event.times?.length ?? 0) > 1;
   const schedule = formatEventSchedule(event) + (multipleSlots ? " · Multiple slots" : "");
@@ -95,15 +97,9 @@ export default async function ExperienceDetailPage(props: PageProps<"/experience
                     <span>Price</span>
                     <strong>{formatInr(fromPrice!)} onwards</strong>
                   </p>
-                  <Link
-                    href={`/experiences/${event.id}/book`}
-                    className="btn solid tw:w-full tw:justify-center"
-                  >
+                  <a href={`${BOOKING_URL}/events/${event.id}`} className="btn solid tw:w-full tw:justify-center">
                     Book Tickets
-                  </Link>
-                  <p className="order-summary-muted tw:mt-[14px]">
-                    This is a demo booking flow — no payment is taken.
-                  </p>
+                  </a>
                 </>
               ) : event.stat ? (
                 <>

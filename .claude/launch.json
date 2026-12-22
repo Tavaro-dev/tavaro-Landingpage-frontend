@@ -4,8 +4,44 @@
     {
       "name": "dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "booking",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../tavaro-booking",
+        "run",
+        "dev"
+      ],
+      "port": 3001
+    },
+    {
+      "name": "organizer",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../tavaro-booking",
+        "run",
+        "dev:organizer"
+      ],
+      "port": 3012
+    },
+    {
+      "name": "scanner",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../tavaro-booking",
+        "run",
+        "dev:scanner"
+      ],
+      "port": 3013
     }
   ]
 }

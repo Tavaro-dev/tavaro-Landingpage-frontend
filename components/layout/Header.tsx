@@ -23,8 +23,7 @@ export default function Header() {
     pathname === "/resorts/accommodations" ||
     pathname === "/resorts/location" ||
     pathname === "/residences/leela/location" ||
-    pathname.startsWith("/checkout") ||
-    pathname.endsWith("/book");
+    pathname.startsWith("/checkout");
 
   // The scrolled look is driven by <html data-scrolled>, set by the inline
   // script in app/layout.tsx so it is right before React hydrates.

@@ -16,10 +16,6 @@ export const PHONE_TITLE = "Please enter a phone number, e.g. +91 98765 43210";
 /** Dining asks for "phone or email" in one field. */
 export const CONTACT_PATTERN = `\\s*[^\\s@]+@[^\\s@]+\\.[^\\s@]+\\s*|${PHONE_PATTERN}`;
 
-/** An Indian PIN code: 6 digits, the first not 0. */
-export const POSTAL_PATTERN = "\\s*[1-9][0-9]{5}\\s*";
-export const POSTAL_RE = new RegExp(`^${POSTAL_PATTERN}$`);
-
 export const MAX_GUESTS = 9999;
 
 export function isPhone(v: string): boolean {

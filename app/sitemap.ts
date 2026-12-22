@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { headers } from "next/headers";
 import { publicUrl } from "@/lib/metadata";
 import { sectionOf, siteOf } from "@/lib/subdomains";
-import { EVENTS } from "@/lib/content/events";
+import { getAllEvents } from "@/lib/content/ticketed";
 
 const ROUTES = [
   "/",
@@ -32,7 +32,7 @@ const MAIN = ["/", "/resorts", "/residences", "/experiences", "/wellness", "/mar
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = siteOf((await headers()).get("host") ?? "");
   if (site === "") return MAIN.map((path) => ({ url: publicUrl(path) }));
-  return [...ROUTES, ...EVENTS.map((e) => `/experiences/${e.id}`)]
+  return [...ROUTES, ...(await getAllEvents()).map((e) => `/experiences/${e.id}`)]
     .filter((path) => site === undefined || sectionOf(path) === site)
     .map((path) => ({ url: publicUrl(path) }));
 }

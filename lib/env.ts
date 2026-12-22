@@ -4,6 +4,12 @@ import type { Section } from "./subdomains";
 // Enquiries go through Lekvya in production; booking/payment stay mock locally.
 export const DEMO_SERVICES = process.env.NODE_ENV !== "production";
 
+/**
+ * The ticket booking site (the tavaro-booking project): "Book Tickets" opens BOOKING_URL/events/<event id>.
+ * Unset in production = tickets are not on sale, and events show "Tickets Coming Soon".
+ */
+export const BOOKING_URL = (process.env.BOOKING_URL || (DEMO_SERVICES ? "http://localhost:3001" : "")).replace(/\/+$/, "");
+
 export const CONTACT = {
   phone: "+91 998 998 3029",
   phoneHref: "tel:+919989983029",

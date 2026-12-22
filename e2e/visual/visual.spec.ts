@@ -1,10 +1,6 @@
 // Visual regression: full-page and dialog screenshots against a production build.
 // Run `npm run build && npm run test:visual`; see ./README.md for baselines.
 import { test, expect, type Page } from '@playwright/test';
-import { EVENTS, isBookable } from '../../lib/content/events';
-
-// The book page is only pre-rendered for events still bookable at build time.
-const bookable = EVENTS.find((e) => e.ticketTypes?.length && isBookable(e));
 
 const PAGES = [
   '/', '/about', '/contact', '/experiences', '/experiences/rituals-of-rain', '/mare',
@@ -73,33 +69,6 @@ for (const vp of [{ tag: 'desktop', width: 1280, height: 800 }, { tag: 'mobile',
         await expect(page).toHaveScreenshot(`${vp.tag}-page-${slug}.png`, { fullPage: true, animations: 'disabled', maxDiffPixelRatio: 0.004, mask: [page.locator(mod('hero-square-tiles-canvas')), page.locator('.site-header')] });
       });
     }
-
-    test('flow ticket-booking', async ({ page }) => {
-      test.skip(!bookable, 'No event with tickets is bookable right now');
-      await load(page, `/experiences/${bookable!.id}/book`);
-      const shot = async (n: string) => { await settle(page); await expect(page).toHaveScreenshot(`${vp.tag}-flow-tickets-${n}.png`, { fullPage: true, animations: 'disabled', maxDiffPixelRatio: 0.004, mask: [page.locator('.site-header')] }); };
-      await shot('1-empty');
-      await page.getByRole('button', { name: '+ Add' }).first().click();
-      await shot('1-selected');
-      await page.getByRole('button', { name: /Add to Cart/ }).click();
-      await shot('2-cart');
-      await page.getByRole('button', { name: 'Continue to Checkout' }).click();
-      await shot('3-details');
-      await page.getByRole('textbox', { name: 'Full Name', exact: true }).fill('Test Guest');
-      await page.getByRole('textbox', { name: 'Email', exact: true }).fill('guest@example.test');
-      await page.getByRole('textbox', { name: 'Phone', exact: true }).fill('9000000000');
-      await page.getByRole('textbox', { name: 'Address', exact: true }).fill('1 Test Road');
-      await page.getByRole('textbox', { name: 'City', exact: true }).fill('Goa');
-      await page.getByRole('textbox', { name: 'State', exact: true }).fill('Goa');
-      await page.getByRole('textbox', { name: 'Postal Code', exact: true }).fill('403001');
-      await page.getByRole('checkbox').check();
-      await page.getByRole('button', { name: 'Continue to Payment' }).click();
-      await shot('4-payment');
-      await page.getByRole('button', { name: /^Pay / }).click();
-      await page.waitForTimeout(500);
-      await page.clock.runFor(3000);
-      await shot('5-after-pay');
-    });
 
     test('flow checkout', async ({ page }) => {
       await load(page, '/checkout');
