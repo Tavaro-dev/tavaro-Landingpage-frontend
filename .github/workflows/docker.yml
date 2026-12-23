@@ -31,12 +31,16 @@ jobs:
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/tavaro-landing"
           echo "image=$image" >> "$GITHUB_OUTPUT"
-          # main → :latest; backup1 → :backup1 (does not overwrite :latest)
-          if [ "${GITHUB_REF_NAME}" = "main" ]; then
-            echo "tags=${image}:latest,${image}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          # main → :latest; backup1 → :backup1 (does not overwrite :latest).
+          # pull_request sets GITHUB_REF_NAME to "<n>/merge", which Docker rejects.
+          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
+            tag="pr-${GITHUB_REF_NAME%%/*}"
+          elif [ "${GITHUB_REF_NAME}" = "main" ]; then
+            tag="latest"
           else
-            echo "tags=${image}:${GITHUB_REF_NAME},${image}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+            tag="${GITHUB_REF_NAME}"
           fi
+          echo "tags=${image}:${tag},${image}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
       - uses: docker/build-push-action@v6
         with:
           context: .

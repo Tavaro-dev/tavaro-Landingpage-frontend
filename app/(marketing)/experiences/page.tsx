@@ -4,6 +4,7 @@ import { OfferHead } from "@/components/shared/OfferHead";
 import { SplitSection } from "@/components/shared/SplitSection";
 import { TriGrid, type TriCardData } from "@/components/shared/TriGrid";
 import { EventsSection } from "@/features/experiences/components/EventsSection";
+import { getAllEvents } from "@/lib/content/ticketed";
 import { ExperienceGallery } from "@/features/experiences/components/ExperienceGallery";
 import { OffsiteEditButton } from "@/features/experiences/components/OffsiteEditButton";
 import { GalleryHeroButton } from "@/features/experiences/components/GalleryHeroButton";
@@ -48,7 +49,7 @@ const CATEGORIES: TriCardData[] = [
   },
 ];
 
-export default function ExperiencesPage() {
+export default async function ExperiencesPage() {
   return (
     <>
       <PageHero
@@ -134,7 +135,7 @@ export default function ExperiencesPage() {
             heading="Experiences at Tavaro"
             lede="Book a place at what's coming up, or look back at the gatherings that came before. New experiences are announced here first."
           />
-          <EventsSection />
+          <EventsSection events={await getAllEvents()} />
         </div>
       </section>
 

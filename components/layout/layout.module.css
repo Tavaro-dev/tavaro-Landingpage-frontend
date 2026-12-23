@@ -3,7 +3,7 @@
 @layer components {
 
 [data-scrolled] :global(.site-header) .nav-toggle span,
-:where(html):not([data-scrolled]) :global(.site-header):global(.no-hero) .nav-toggle span {
+:where(html):not([data-scrolled]) :global(.site-header:is(.no-hero, :has(~ .no-hero-page))) .nav-toggle span {
   background: var(--on-surface);
 }
 
@@ -197,7 +197,7 @@
 }
 
 [data-scrolled] :global(.site-header) .theme-toggle,
-:where(html):not([data-scrolled]) :global(.site-header):global(.no-hero) .theme-toggle {
+:where(html):not([data-scrolled]) :global(.site-header:is(.no-hero, :has(~ .no-hero-page))) .theme-toggle {
   color: var(--on-surface);
   border-color: var(--surface-line);
 }

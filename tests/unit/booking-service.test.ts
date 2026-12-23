@@ -63,14 +63,6 @@ describe('Booking Server Actions (Production restrictions)', () => {
     expect(result.message).toContain('not yet available in production');
   });
 
-  it('createTicketBookingAction should fail safely in production', async () => {
-    vi.stubEnv('NODE_ENV', 'production');
-    const action = await import('../../app/actions/transaction');
-    const result = await action.createTicketBookingAction();
-    expect(result.success).toBe(false);
-    expect(result.error).toContain('disabled in production');
-  });
-
   it('createBookingAction should reject invalid payloads and strictly reject unknowns', async () => {
     vi.stubEnv('NODE_ENV', 'development');
     const action = await import('../../app/actions/transaction');

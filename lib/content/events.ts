@@ -28,6 +28,7 @@ export type EventItem = {
   quote?: string; // shown on past/recap cards instead of the description
 };
 
+// Upcoming, ticketed events come from the organizer dashboard (ticketed.ts).
 // Past experiences, from the client's "Past Events" document (Nov 2026). Photos are the ones these cards used before.
 export const EVENTS: readonly EventItem[] = [
   {
@@ -142,17 +143,13 @@ function isUpcoming(event: EventItem, now: Date) {
 
 export const isPast = (event: EventItem, now = new Date()) => !isUpcoming(event, now);
 
-export function getUpcomingEvents(now = new Date()): EventItem[] {
-  return EVENTS.filter((e) => isUpcoming(e, now)).sort((a, b) => a.date!.localeCompare(b.date!));
+export function getUpcomingEvents(events: readonly EventItem[], now = new Date()): EventItem[] {
+  return events.filter((e) => isUpcoming(e, now)).sort((a, b) => a.date!.localeCompare(b.date!));
 }
 
-export function getPastEvents(now = new Date()): EventItem[] {
+export function getPastEvents(events: readonly EventItem[], now = new Date()): EventItem[] {
   // Newest first; undated ones last.
-  return EVENTS.filter((e) => !isUpcoming(e, now)).sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
-}
-
-export function getEvent(id: string): EventItem | undefined {
-  return EVENTS.find((e) => e.id === id);
+  return events.filter((e) => !isUpcoming(e, now)).sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
 }
 
 /** An event is bookable when it has ticket types and hasn't happened yet. */

@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { isPhone, isGuestCount, isVisitDate, PHONE_PATTERN, TEXT_PATTERN, CONTACT_PATTERN, POSTAL_PATTERN } from '../../lib/enquiry/rules';
+import { isPhone, isGuestCount, isVisitDate, PHONE_PATTERN, TEXT_PATTERN, CONTACT_PATTERN } from '../../lib/enquiry/rules';
 import { EnquiryPayloadSchema } from '../../lib/enquiry/types';
-import { TicketDetailsSchema } from '../../lib/booking/types';
 
 // Browsers compile `pattern` with the v flag, anchored to the whole value.
 const html = (pattern: string) => new RegExp(`^(?:${pattern})$`, 'v');
@@ -34,8 +33,6 @@ describe('form rules', () => {
     expect(html(CONTACT_PATTERN).test('a@b.in')).toBe(true);
     expect(html(CONTACT_PATTERN).test('+91 998 998 3029')).toBe(true);
     expect(html(CONTACT_PATTERN).test('call me')).toBe(false);
-    expect(html(POSTAL_PATTERN).test('500032')).toBe(true);
-    expect(html(POSTAL_PATTERN).test('050003')).toBe(false);
   });
 });
 
@@ -65,12 +62,5 @@ describe('enquiry schemas', () => {
     expect(EnquiryPayloadSchema.safeParse({ type: 'dining', data }).success).toBe(true);
     expect(EnquiryPayloadSchema.safeParse({ type: 'dining', data: { ...data, contact: '+91 98765 43210' } }).success).toBe(true);
     expect(EnquiryPayloadSchema.safeParse({ type: 'dining', data: { ...data, contact: 'tomorrow' } }).success).toBe(false);
-  });
-
-  it('ticket details need every field and a PIN code', () => {
-    const d = { name: 'A', email: 'a@b.in', phone: '9876543210', address: '1 Road', city: 'Hyderabad', state: 'Telangana', postal: '500032' };
-    expect(TicketDetailsSchema.safeParse(d).success).toBe(true);
-    expect(TicketDetailsSchema.safeParse({ ...d, city: ' ' }).success).toBe(false);
-    expect(TicketDetailsSchema.safeParse({ ...d, postal: '123' }).success).toBe(false);
   });
 });

@@ -3,8 +3,8 @@
  * shows /resorts/venues, and so on. The group pages (home, About, Contact) stay on the root domain.
  * proxy.ts does the routing; the pages themselves keep their paths under app/.
  *
- * Off until NEXT_PUBLIC_ROOT_DOMAIN is set (tavaro.in in production, localhost:3000 to try it locally at
- * resort.localhost:3000): without it every page stays at its plain path, as before.
+ * Off until NEXT_PUBLIC_ROOT_DOMAIN is set (tavaro.in in production, localhost:3002 to try it locally at
+ * resort.localhost:3002): without it every page stays at its plain path, as before.
  */
 export const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "";
 
