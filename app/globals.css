@@ -696,7 +696,7 @@ button,
 }
 
 [data-scrolled] .site-header .nav-links a,
-:where(html):not([data-scrolled]) .site-header.no-hero .nav-links a {
+:where(html):not([data-scrolled]) .site-header:is(.no-hero, :has(~ .no-hero-page)) .nav-links a {
   color: var(--on-surface);
 }
 
@@ -723,7 +723,7 @@ button,
 }
 
 [data-scrolled] .site-header .logo,
-:where(html):not([data-scrolled]) .site-header.no-hero .logo {
+:where(html):not([data-scrolled]) .site-header:is(.no-hero, :has(~ .no-hero-page)) .logo {
   color: var(--logo-ink);
 }
 
@@ -816,7 +816,7 @@ button,
 }
 
 [data-scrolled] .site-header .nav-cta.outline,
-:where(html):not([data-scrolled]) .site-header.no-hero .nav-cta.outline {
+:where(html):not([data-scrolled]) .site-header:is(.no-hero, :has(~ .no-hero-page)) .nav-cta.outline {
   color: var(--on-surface);
 }
 
@@ -904,7 +904,7 @@ button,
 }
 
 [data-scrolled] .site-header .cart-button,
-:where(html):not([data-scrolled]) .site-header.no-hero .cart-button {
+:where(html):not([data-scrolled]) .site-header:is(.no-hero, :has(~ .no-hero-page)) .cart-button {
   color: var(--on-surface);
   border-color: var(--surface-line);
 }

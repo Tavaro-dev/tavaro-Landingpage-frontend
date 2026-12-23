@@ -47,7 +47,9 @@ export function toEventItem(e: Published, now = Date.now()): EventItem {
 export async function getAllEvents(): Promise<EventItem[]> {
   if (!BOOKING_URL) return [...EVENTS];
   try {
-    const res = await fetch(`${BOOKING_URL}/api/events`, { next: { revalidate: 60 }, signal: AbortSignal.timeout(5000) });
+    // Live, a copy up to a minute old is fine. In development, publishing an event shows at once.
+    const fresh = process.env.NODE_ENV === "development" ? { cache: "no-store" as const } : { next: { revalidate: 60 } };
+    const res = await fetch(`${BOOKING_URL}/api/events`, { ...fresh, signal: AbortSignal.timeout(5000) });
     if (!res.ok) throw new Error(`Booking site answered ${res.status}`);
     const published = ((await res.json()) as Published[]).map((e) => toEventItem(e));
     return [...EVENTS, ...published.filter((p) => !EVENTS.some((e) => e.id === p.id))];
