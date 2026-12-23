@@ -30,7 +30,7 @@ const nextConfig: NextConfig = {
   // A self-contained server in .next/standalone for the Docker image (see Dockerfile).
   output: "standalone",
   // Dev only: the dev server blocks its scripts for any host but localhost, so
-  // opening http://127.0.0.1:3000 rendered the page without React (no modals,
+  // opening http://127.0.0.1:3002 rendered the page without React (no modals,
   // no navbar scroll state).
   // *.localhost: the brand subdomains, tried locally (lib/subdomains.ts).
   allowedDevOrigins: ["127.0.0.1", "*.localhost"],

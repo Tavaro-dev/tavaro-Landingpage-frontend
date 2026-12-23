@@ -14,7 +14,9 @@ pnpm dev
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3002](http://localhost:3002) with your browser to see the result.
+
+Local ports: landing `3002`, tickets `3001`, booking-backend `3000`, landing API `4000`, management `3003`.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
