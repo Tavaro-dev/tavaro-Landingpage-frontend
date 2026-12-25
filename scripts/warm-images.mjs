@@ -1,7 +1,7 @@
 // Warms the image optimizer's cache for every page after a deploy, so no visitor waits while a photo is
 // resized for the first time (about 1.2-1.6s per AVIF on Vercel, against 0.1s once cached).
 //
-//   npm run warm:images -- https://your-site.example   (default http://localhost:3000)
+//   npm run warm:images -- https://your-site.example   (default http://localhost:3002)
 //
 // It reads the pages from the site's sitemap.xml and opens each as six common screens (two phones, a
 // tablet, a laptop, a large desktop, a retina laptop), scrolling it top to bottom, so it requests exactly
@@ -12,7 +12,7 @@
 /* eslint-disable no-console -- a command-line tool: its report is the output */
 import { chromium } from "@playwright/test";
 
-const base = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/, "");
+const base = (process.argv[2] ?? "http://localhost:3002").replace(/\/$/, "");
 const SCREENS = [
   { name: "phone 3x", width: 390, height: 844, dpr: 3, mobile: true },
   { name: "phone 2x", width: 390, height: 844, dpr: 2, mobile: true },

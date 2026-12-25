@@ -8,8 +8,8 @@ import { Icon } from "@/components/ui/Icon";
 import { getUpcomingEvents, getPastEvents, formatEventBadge, type EventItem } from "@/lib/content/events";
 import styles from "./experiences.module.css";
 
-type Tab = "upcoming" | "past";
-const TAB_LABELS: Record<Tab, string> = { upcoming: "Coming up", past: "Past experiences" };
+type Tab = "all" | "upcoming" | "past";
+const TAB_LABELS: Record<Tab, string> = { all: "All", upcoming: "Coming up", past: "Past experiences" };
 
 const monthYear = (iso: string) => `${formatEventBadge(iso).month} ${iso.slice(0, 4)}`;
 
@@ -65,14 +65,13 @@ function EventCard({ event, past }: { event: EventItem; past: boolean }) {
 }
 
 /**
- * The experiences calendar: what can be booked next, and recaps of what has happened.
- * Opens on "Coming up" when anything is announced, otherwise on the recaps.
+ * The experiences calendar: what can be booked next, recaps of what has happened, and both together.
  */
-export function EventsSection() {
-  const upcoming = getUpcomingEvents();
-  const past = getPastEvents();
-  const [tab, setTab] = useState<Tab>(upcoming.length ? "upcoming" : "past");
-  const list = tab === "upcoming" ? upcoming : past;
+export function EventsSection({ events }: { events: EventItem[] }) {
+  const upcoming = getUpcomingEvents(events);
+  const past = getPastEvents(events);
+  const [tab, setTab] = useState<Tab>("all");
+  const list = { upcoming, past, all: [...upcoming, ...past] }[tab];
 
   return (
     <>
@@ -97,7 +96,7 @@ export function EventsSection() {
         {list.length ? (
           <Reveal stagger className={styles.grid}>
             {list.map((event) => (
-              <EventCard event={event} past={tab === "past"} key={event.id} />
+              <EventCard event={event} past={past.includes(event)} key={event.id} />
             ))}
           </Reveal>
         ) : (

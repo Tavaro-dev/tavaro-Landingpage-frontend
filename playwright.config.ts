@@ -12,7 +12,7 @@ export default defineConfig({
   // baselines. Only linux/ is committed (CI compares against it); see e2e/visual/README.md.
   snapshotPathTemplate: '{testDir}/visual/__screenshots__/{platform}/{arg}{ext}',
   use: {
-    // Own port, so a running `npm run dev` on :3000 is never tested by mistake.
+    // Own port, so a running `npm run dev` on :3002 is never tested by mistake.
     baseURL: 'http://localhost:3123',
     trace: 'on-first-retry',
   },

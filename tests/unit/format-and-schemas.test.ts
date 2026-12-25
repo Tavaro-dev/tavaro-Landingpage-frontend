@@ -61,7 +61,7 @@ describe("Validation Schemas", () => {
   it("accepts an Under the Sky enquiry and requires a setting preference", () => {
     const data = {
       planningType: "Private dinner",
-      preferredDate: "2026-12-20",
+      preferredDate: "2099-01-01",
       expectedGuests: "12",
       settingPreferences: ["Under the trees"],
       name: "Test Guest",
@@ -77,7 +77,7 @@ describe("Validation Schemas", () => {
   it("rejects unknown fields on plan_event (strict schema)", () => {
     const data = {
       name: "Test Guest", phone: "9000000000", email: "test@example.com",
-      eventType: "Wedding", eventDate: "2026-12-20", guestCount: "50", rooms: "",
+      eventType: "Wedding", eventDate: "2099-01-01", guestCount: "50", rooms: "",
     };
     expect(EnquiryPayloadSchema.safeParse({ type: "plan_event", data }).success).toBe(true);
     // PlanEventModal used to send this extra field, which made every submission fail.

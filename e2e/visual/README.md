@@ -1,7 +1,7 @@
 # Visual regression
 
-Full-page screenshots of every public page plus each dialog and the ticket
-and checkout flows, at desktop (1280×800) and mobile (390×844), against a
+Full-page screenshots of every public page plus each dialog and the
+checkout page, at desktop (1280×800) and mobile (390×844), against a
 production build. The clock is pinned and lazy images are forced to load, so
 runs are repeatable.
 
@@ -28,6 +28,4 @@ that folder exists.
 ## When baselines go stale on their own
 
 Pages are pre-rendered at build time, so event content changes when a real
-date passes (an event moves from upcoming to past, and its book page stops
-being built). The ticket flow picks whichever event is bookable and skips when
-none is. After such a date, refresh the baselines.
+date passes (an event moves from upcoming to past). After such a date, refresh the baselines.
